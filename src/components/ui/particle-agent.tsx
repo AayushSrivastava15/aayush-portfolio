@@ -627,14 +627,14 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
 
   useEffect(() => {
     stateRef.current = state;
-    // Fire a crisp CRT glitch burst on state change
-    glitchBurstUntilRef.current = performance.now() + 240;
+    // Fire a brief subtle CRT glitch burst on state change
+    glitchBurstUntilRef.current = performance.now() + 150;
   }, [state]);
 
   useEffect(() => {
     if (lightningStrikeKey > 0) {
-      // Electromagnetic CRT glitch surge synced to background lightning strikes
-      glitchBurstUntilRef.current = performance.now() + 280;
+      // Subtle electromagnetic glitch pulse synced to lightning strikes
+      glitchBurstUntilRef.current = performance.now() + 150;
     }
   }, [lightningStrikeKey]);
 
@@ -799,7 +799,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const rot = { x: 0.04, y: -0.18 };
     let simTime = 0;
     let lastTs = performance.now();
-    let nextAutoGlitchAt = lastTs + 900;
+    let nextAutoGlitchAt = lastTs + 3200;
     let glitchLevel = 0;
     let glitchSeed = 0.1;
     let glitchPattern = 0;
@@ -841,28 +841,28 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       rot.y = lerp(rot.y, targetRotY, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
       rot.x = lerp(rot.x, targetRotX, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
 
-      // High-frequency multi-pattern CRT glitch bursts + occasional double-tap stutter
+      // Restrained multi-pattern CRT glitch bursts (disabled for reduced motion)
       if (!singleFrame) {
         if (ts >= nextAutoGlitchAt) {
-          const burstDur = 180 + Math.random() * 160;
+          const burstDur = 110 + Math.random() * 80;
           glitchBurstUntilRef.current = ts + burstDur;
           glitchPattern = Math.floor(Math.random() * 4);
-          const doubleTap = Math.random() < 0.35;
+          const doubleTap = Math.random() < 0.12;
           nextAutoGlitchAt = doubleTap
-            ? ts + burstDur + 90 + Math.random() * 50
-            : ts + 750 + Math.random() * 1200;
+            ? ts + burstDur + 120 + Math.random() * 60
+            : ts + 3200 + Math.random() * 2800;
         }
         const isGlitching = ts < glitchBurstUntilRef.current;
         if (isGlitching) {
-          glitchLevel = 0.8 + Math.random() * 0.45;
+          glitchLevel = 0.34 + Math.random() * 0.24;
           // For sweeping diagonal bar (pattern 2), smoothly advance seed across bust
           if (glitchPattern === 2) {
             glitchSeed = fract(glitchSeed + dt * 3.8);
-          } else if (Math.random() > 0.28) {
+          } else if (Math.random() > 0.38) {
             glitchSeed = Math.random();
           }
         } else {
-          glitchLevel = lerp(glitchLevel, 0, 1 - Math.exp(-dt * 20.0));
+          glitchLevel = lerp(glitchLevel, 0, 1 - Math.exp(-dt * 22.0));
           if (glitchLevel < 0.01) glitchLevel = 0;
         }
       } else {
