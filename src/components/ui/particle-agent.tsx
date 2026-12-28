@@ -247,12 +247,15 @@ const VERTEX_SHADER = `
   uniform float uGlitch;
   uniform float uGlitchSeed;
   uniform float uGlitchPattern;
+  uniform vec2 uCursorNdc;
+  uniform float uScatter;
 
   varying float vDepth;
   varying float vRole;
   varying float vHighlight;
   varying float vSeed;
   varying float vGlitchSlice;
+  varying float vScatter;
 
   float hash11(float n) {
     return fract(sin(n) * 43758.5453123);
@@ -381,17 +384,43 @@ const VERTEX_SHADER = `
     float zView = camDist - p.z;
     float fovScale = 2.95 / max(zView, 0.3);
 
-    vec2 projected = vec2(p.x / max(uAspect, 0.72), p.y + 0.05) * fovScale;
+    float aspectSafe = max(uAspect, 0.72);
+    vec2 projected = vec2(p.x / aspectSafe, p.y + 0.05) * fovScale;
+
+    // Interactive atomic cursor scatter & tangential swirl (smoothly returns when cursor leaves)
+    float scatterAmt = 0.0;
+    if (uScatter > 0.001) {
+      vec2 diff = projected - uCursorNdc;
+      diff.x *= aspectSafe;
+      float dCursor = length(diff);
+      float scatterRadius = 0.42;
+      if (dCursor < scatterRadius) {
+        vec2 dir = dCursor > 0.0005 ? diff / dCursor : vec2(cos(aSeed * 6.28318), sin(aSeed * 6.28318));
+        float falloff = pow(1.0 - dCursor / scatterRadius, 1.8) * uScatter;
+        float push = falloff * (0.26 + aSeed * 0.24);
+        vec2 swirl = vec2(-dir.y, dir.x) * (aSeed - 0.5) * 0.22 * falloff;
+        vec2 disp = dir * push + swirl;
+        disp.x /= aspectSafe;
+        projected += disp;
+        scatterAmt = clamp(falloff * 1.35, 0.0, 1.0);
+      }
+    }
+
     gl_Position = vec4(projected, clamp(-p.z * 0.25, -1.0, 1.0), 1.0);
 
     float pointBase = aSize * fovScale * uDpr * 1.4;
-    gl_PointSize = clamp(pointBase * (1.0 + highlight * 0.38 + glitchSlice * 0.25), 1.5, 13.0);
+    gl_PointSize = clamp(
+      pointBase * (1.0 + highlight * 0.38 + glitchSlice * 0.25 + scatterAmt * 0.35),
+      1.5,
+      13.5
+    );
 
     vDepth = clamp((p.z + 0.55) / 1.15, 0.0, 1.0);
     vRole = aRole;
     vHighlight = clamp(highlight, 0.0, 1.4);
     vSeed = aSeed;
     vGlitchSlice = clamp(glitchSlice, 0.0, 1.0);
+    vScatter = scatterAmt;
   }
 `;
 
@@ -406,6 +435,7 @@ const FRAGMENT_SHADER = `
   varying float vHighlight;
   varying float vSeed;
   varying float vGlitchSlice;
+  varying float vScatter;
 
   void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
@@ -451,12 +481,21 @@ const FRAGMENT_SHADER = `
       baseCol = mix(baseCol, whiteCol, clamp((vGlitchSlice - 0.48) * 0.65, 0.0, 0.6));
     }
 
+    // Crisp violet-white energy spark on cursor-scattered atoms
+    if (vScatter > 0.02) {
+      vec3 sparkCol = vSeed > 0.45 ? whiteCol : lavenderCol;
+      baseCol = mix(baseCol, sparkCol, clamp(vScatter * 0.78, 0.0, 0.9));
+    }
+
     float depthFade = 0.34 + 0.66 * vDepth;
     float roleAlpha = vRole > 1.5 ? 0.42 : (vRole > 0.5 ? 0.68 : 0.94);
     float finalAlpha =
-      alpha * depthFade * roleAlpha * uDimFactor * (0.72 + vHighlight * 0.42 + vGlitchSlice * 0.35);
+      alpha * depthFade * roleAlpha * uDimFactor * (0.72 + vHighlight * 0.42 + vGlitchSlice * 0.35 + vScatter * 0.45);
 
-    gl_FragColor = vec4(baseCol * (0.98 + vHighlight * 0.35 + vGlitchSlice * 0.4), clamp(finalAlpha, 0.0, 0.98));
+    gl_FragColor = vec4(
+      baseCol * (0.98 + vHighlight * 0.35 + vGlitchSlice * 0.4 + vScatter * 0.42),
+      clamp(finalAlpha, 0.0, 0.98)
+    );
   }
 `;
 
@@ -623,6 +662,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
   const stateRef = useRef<ParticleAgentState>(state);
   const glitchBurstUntilRef = useRef(0);
   const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const cursorNdcTargetRef = useRef({ x: 0, y: 0 });
+  const isHoveringRef = useRef(false);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
@@ -640,9 +681,9 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
 
   useEffect(() => {
     if (!interactive || typeof window === 'undefined') return;
+    const container = containerRef.current;
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const container = containerRef.current;
+    const handleWindowPointerMove = (e: PointerEvent) => {
       if (!container) return;
       const rect = container.getBoundingClientRect();
       const cx = rect.left + rect.width * 0.5;
@@ -652,15 +693,40 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       pointerTargetRef.current = { x: nx, y: ny };
     };
 
-    const handlePointerLeave = () => {
+    const handleWindowPointerLeave = () => {
       pointerTargetRef.current = { x: 0, y: 0 };
+      isHoveringRef.current = false;
     };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('mouseleave', handlePointerLeave);
+    const updateCursorNdc = (e: PointerEvent) => {
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      cursorNdcTargetRef.current = {
+        x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        y: 1 - ((e.clientY - rect.top) / rect.height) * 2,
+      };
+      isHoveringRef.current = true;
+    };
+
+    const handleContainerLeave = () => {
+      isHoveringRef.current = false;
+    };
+
+    window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+    document.addEventListener('mouseleave', handleWindowPointerLeave);
+    container?.addEventListener('pointerenter', updateCursorNdc, { passive: true });
+    container?.addEventListener('pointermove', updateCursorNdc, { passive: true });
+    container?.addEventListener('pointerleave', handleContainerLeave, { passive: true });
+    container?.addEventListener('pointerup', handleContainerLeave, { passive: true });
+
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('mouseleave', handlePointerLeave);
+      window.removeEventListener('pointermove', handleWindowPointerMove);
+      document.removeEventListener('mouseleave', handleWindowPointerLeave);
+      container?.removeEventListener('pointerenter', updateCursorNdc);
+      container?.removeEventListener('pointermove', updateCursorNdc);
+      container?.removeEventListener('pointerleave', handleContainerLeave);
+      container?.removeEventListener('pointerup', handleContainerLeave);
     };
   }, [interactive]);
 
@@ -770,6 +836,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const uGlitch = gl.getUniformLocation(program, 'uGlitch');
     const uGlitchSeed = gl.getUniformLocation(program, 'uGlitchSeed');
     const uGlitchPattern = gl.getUniformLocation(program, 'uGlitchPattern');
+    const uCursorNdc = gl.getUniformLocation(program, 'uCursorNdc');
+    const uScatter = gl.getUniformLocation(program, 'uScatter');
     const uDimFactor = gl.getUniformLocation(program, 'uDimFactor');
     const uColorShift = gl.getUniformLocation(program, 'uColorShift');
 
@@ -803,6 +871,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     let glitchLevel = 0;
     let glitchSeed = 0.1;
     let glitchPattern = 0;
+    const cursorNdc = { x: 0, y: 0 };
+    let scatterStrength = 0;
     let rafId = 0;
     let isVisible = true;
     let contextLost = false;
@@ -869,6 +939,19 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
         glitchLevel = 0;
       }
 
+      // Smooth exponential damping for cursor atom-scatter and gentle spring return
+      if (!singleFrame) {
+        const cursorBlend = 1 - Math.exp(-dt * 15.0);
+        cursorNdc.x = lerp(cursorNdc.x, cursorNdcTargetRef.current.x, cursorBlend);
+        cursorNdc.y = lerp(cursorNdc.y, cursorNdcTargetRef.current.y, cursorBlend);
+        const scatterTarget = isHoveringRef.current ? 1.0 : 0.0;
+        const scatterRate = isHoveringRef.current ? 10.0 : 4.2;
+        scatterStrength = lerp(scatterStrength, scatterTarget, 1 - Math.exp(-dt * scatterRate));
+        if (scatterStrength < 0.004 && !isHoveringRef.current) scatterStrength = 0;
+      } else {
+        scatterStrength = 0;
+      }
+
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -887,6 +970,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       gl.uniform1f(uGlitch, glitchLevel);
       gl.uniform1f(uGlitchSeed, glitchSeed);
       gl.uniform1f(uGlitchPattern, glitchPattern);
+      gl.uniform2f(uCursorNdc, cursorNdc.x, cursorNdc.y);
+      gl.uniform1f(uScatter, scatterStrength);
       gl.uniform1f(uDimFactor, current.dimFactor);
       gl.uniform1f(uColorShift, current.colorShift);
 
@@ -962,7 +1047,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     <div
       ref={containerRef}
       className={cn(
-        'relative flex items-center justify-center w-full h-full select-none pointer-events-none',
+        'relative flex items-center justify-center w-full h-full select-none',
+        interactive ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none',
         className
       )}
       aria-label={`Interactive particle agent visualization in ${state} state`}
