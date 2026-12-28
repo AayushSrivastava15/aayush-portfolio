@@ -48,11 +48,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
       }
 
       const delta = y - lastScrollYRef.current;
-      // Per requested behavior: hide on scroll UP, reveal on scroll DOWN
-      if (delta < -6 && y > 48) {
+      // Hide smoothly on scroll DOWN, reveal smoothly on scroll UP
+      if (delta > 6 && y > 48) {
         setNavVisible(false);
         lastScrollYRef.current = y;
-      } else if (delta > 6) {
+      } else if (delta < -6) {
         setNavVisible(true);
         lastScrollYRef.current = y;
       }
@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
         className="fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#A78BFA] to-[#F5F5F5] pointer-events-none"
       />
 
-      {/* Floating Obsidian HUD Command Navbar (hides on scroll up, reveals on scroll down) */}
+      {/* Floating Obsidian HUD Command Navbar (hides on scroll down, reveals smoothly on scroll up) */}
       <motion.header
         initial={false}
         animate={{
