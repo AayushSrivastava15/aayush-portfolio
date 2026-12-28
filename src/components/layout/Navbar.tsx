@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, FileText, Mail, Menu, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '@/data/portfolio';
@@ -28,37 +29,32 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
+      const y = Math.max(0, window.scrollY);
       const maxScroll = Math.max(
         document.documentElement.scrollHeight - window.innerHeight,
         1
       );
       setScrollPct(Math.round(Math.min(100, Math.max(0, (y / maxScroll) * 100))));
 
-      if (menuOpen) {
-        setNavVisible(true);
-        lastScrollYRef.current = y;
-        return;
-      }
-
-      if (y < 32) {
+      if (menuOpen || y < 40) {
         setNavVisible(true);
         lastScrollYRef.current = y;
         return;
       }
 
       const delta = y - lastScrollYRef.current;
+      if (Math.abs(delta) < 4) return;
+
       // Hide smoothly on scroll DOWN, reveal smoothly on scroll UP
-      if (delta > 6 && y > 48) {
+      if (delta > 0 && y > 80) {
         setNavVisible(false);
-        lastScrollYRef.current = y;
-      } else if (delta < -6) {
+      } else if (delta < 0) {
         setNavVisible(true);
-        lastScrollYRef.current = y;
       }
+      lastScrollYRef.current = y;
     };
 
-    lastScrollYRef.current = window.scrollY;
+    lastScrollYRef.current = Math.max(0, window.scrollY);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -115,13 +111,212 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
   const handleNavigate = (href: string) => {
     setMenuOpen(false);
     setHoveredId(null);
-    const target = document.querySelector(href);
-    if (target) {
-      window.setTimeout(() => {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-    }
+    // Immediately unlock scroll so smooth jump executes cleanly on all browsers
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+
+    window.setTimeout(() => {
+      const target = document.querySelector(href);
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.scrollY - 24;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }, 80);
   };
+
+  const drawerNode = (
+    <AnimatePresence>
+      {menuOpen && (
+        <motion.div
+          key="nav-drawer-root"
+          id="cinematic-nav-drawer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.24 }}
+          className="fixed inset-0 z-[100] isolate"
+        >
+          {/* Scrim Backdrop */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28 }}
+            onClick={() => setMenuOpen(false)}
+            className="fixed inset-0 z-0 bg-black/75 backdrop-blur-sm cursor-pointer"
+          />
+
+          {/* Right-Anchored Architectural Panel */}
+          <motion.nav
+            role="dialog"
+            aria-modal="true"
+            aria-label="Primary site navigation"
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed top-0 right-0 bottom-0 z-10 flex w-full sm:w-[78vw] md:w-[62vw] lg:w-[54vw] max-w-[760px] flex-col justify-between overflow-y-auto border-l border-white/15 bg-[#0A0A0A] px-6 sm:px-10 md:px-12 py-6 sm:py-8 shadow-[-40px_0_120px_rgba(0,0,0,0.95)]"
+          >
+            {/* Subtle Architectural Geometric Shapes */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+              <div className="absolute inset-0 nav-diagonal-grid opacity-70" />
+              <div
+                className="absolute -top-24 -right-24 h-[420px] w-[420px] rounded-full border border-[#8B5CF6]/20"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(139,92,246,0.12) 0%, rgba(10,10,10,0) 70%)',
+                }}
+              />
+              <div className="absolute top-14 right-10 h-[280px] w-[280px] rounded-full border border-[#A78BFA]/15" />
+              <div className="absolute -bottom-32 -left-24 h-[360px] w-[360px] rounded-full border border-[#8B5CF6]/15" />
+              <div className="absolute top-1/2 right-0 h-px w-full -rotate-12 bg-gradient-to-r from-transparent via-[#8B5CF6]/25 to-transparent" />
+            </div>
+
+            {/* Panel Top Bar */}
+            <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-5">
+              <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#929292]">
+                <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" />
+                <span>Index // 01–06</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  requestAnimationFrame(() => menuTriggerRef.current?.focus());
+                }}
+                aria-label="Close menu"
+                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/15 bg-[#111111] px-4 py-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
+              >
+                <span>Close</span>
+                <X className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" />
+              </button>
+            </div>
+
+            {/* Oversized Condensed Navigation Rows */}
+            <ul
+              className="relative z-10 my-auto py-8 flex flex-col divide-y divide-white/10 border-b border-white/10"
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              {NAV_ITEMS.map((item, idx) => {
+                const isHighlighted = highlightedId === item.id;
+                const isCurrentSection = activeSection === item.id;
+                return (
+                  <motion.li
+                    key={item.id}
+                    initial={{ opacity: 0, x: 36 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 24 }}
+                    transition={{
+                      delay: 0.06 + idx * 0.04,
+                      duration: 0.4,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="relative"
+                  >
+                    <button
+                      ref={(el) => {
+                        navRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onFocus={() => setHoveredId(item.id)}
+                      onClick={() => handleNavigate(item.href)}
+                      className={cn(
+                        'relative flex w-full cursor-pointer items-center justify-between overflow-hidden px-3 sm:px-5 py-3.5 sm:py-4 text-left transition-colors duration-200 focus-visible:outline-none',
+                        isHighlighted ? 'text-[#050505]' : 'text-[#F5F5F5]'
+                      )}
+                    >
+                      {/* Animated White Horizontal Highlight Bar */}
+                      {isHighlighted && (
+                        <motion.span
+                          layoutId="navActiveHighlight"
+                          transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                          className="absolute inset-0 z-0 bg-[#F5F5F5]"
+                        />
+                      )}
+
+                      <span className="relative z-10 flex items-baseline gap-4 sm:gap-6">
+                        <span
+                          className={cn(
+                            'font-mono text-[11px] sm:text-xs tracking-[0.18em] transition-colors',
+                            isHighlighted
+                              ? 'text-[#050505]/70'
+                              : isCurrentSection
+                                ? 'text-[#A78BFA]'
+                                : 'text-[#929292]'
+                          )}
+                        >
+                          {item.index}
+                        </span>
+                        <span className="flex flex-col">
+                          <span className="font-display text-4xl sm:text-5xl md:text-[3.7rem] font-bold uppercase leading-[0.9] tracking-[-0.01em]">
+                            {item.label}
+                          </span>
+                          {item.subtitle && (
+                            <span
+                              className={cn(
+                                'mt-0.5 font-mono text-[10px] tracking-[0.2em] uppercase',
+                                isHighlighted ? 'text-[#050505]/70' : 'text-[#929292]'
+                              )}
+                            >
+                              {item.subtitle}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+
+                      {/* Active Row Circular Arrow Badge */}
+                      <span
+                        className={cn(
+                          'relative z-10 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all duration-200',
+                          isHighlighted
+                            ? 'border-[#050505] bg-[#050505] text-[#F5F5F5] scale-100 opacity-100'
+                            : 'border-white/15 bg-transparent text-[#929292] scale-90 opacity-60'
+                        )}
+                      >
+                        <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                      </span>
+                    </button>
+                  </motion.li>
+                );
+              })}
+            </ul>
+
+            {/* Panel Footer Utility Bar */}
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-5 text-xs font-mono text-[#929292]">
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{PROFILE.email}</span>
+                  <span className="sm:hidden">Email</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenResume();
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Resume</span>
+                </button>
+              </div>
+              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#929292]/80">
+                Arrows · Enter · Esc
+              </span>
+            </div>
+          </motion.nav>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  const isShown = navVisible || menuOpen;
 
   return (
     <>
@@ -129,21 +324,26 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
       <motion.div
         aria-hidden="true"
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#A78BFA] to-[#F5F5F5] pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[95] h-[2px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#A78BFA] to-[#F5F5F5] pointer-events-none"
       />
 
       {/* Floating Obsidian HUD Command Navbar (hides on scroll down, reveals smoothly on scroll up) */}
       <motion.header
         initial={false}
         animate={{
-          y: navVisible || menuOpen ? 0 : '-120%',
-          opacity: navVisible || menuOpen ? 1 : 0,
+          y: isShown ? 0 : '-125%',
+          opacity: isShown ? 1 : 0,
         }}
         transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[90] isolate px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none"
       >
-        <div className="pointer-events-auto relative mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/12 bg-[#08080C]/90 backdrop-blur-xl px-3.5 sm:px-5 h-14 sm:h-[58px] shadow-[0_14px_44px_rgba(0,0,0,0.88),0_0_0_1px_rgba(139,92,246,0.12)] overflow-hidden">
-          {/* Subtle animated violet top rim highlight */}
+        <div
+          className={cn(
+            'relative mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/15 bg-[#08080C]/92 backdrop-blur-xl px-3.5 sm:px-5 h-14 sm:h-[58px] shadow-[0_14px_44px_rgba(0,0,0,0.88),0_0_0_1px_rgba(139,92,246,0.12)] overflow-hidden',
+            isShown ? 'pointer-events-auto' : 'pointer-events-none'
+          )}
+        >
+          {/* Subtle violet top rim highlight */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#A78BFA]/55 to-transparent"
@@ -156,7 +356,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="group flex items-center gap-2.5 sm:gap-3 text-[#F5F5F5] shrink-0"
+            className="group relative z-20 flex cursor-pointer items-center gap-2.5 sm:gap-3 text-[#F5F5F5] shrink-0"
           >
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#050505] font-display text-sm font-bold tracking-wider text-[#F5F5F5] transition group-hover:border-[#8B5CF6]/80 group-hover:text-[#A78BFA]">
               {PROFILE.initials}
@@ -167,9 +367,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
             </span>
           </a>
 
-          {/* Center: Live Section Telemetry & Mini Nav Dots */}
-          <div className="hidden md:flex items-center gap-4">
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#050505]/80 px-3 py-1">
+          {/* Center: Clickable Section Telemetry Pill & Easy-Click Section Dots */}
+          <div className="relative z-20 hidden md:flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label={`Current section ${activeNavItem.label}. Click to open navigation menu.`}
+              className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-[#050505]/85 px-3 py-1 transition hover:border-[#8B5CF6]/60"
+            >
               <div className="relative h-4 w-[112px] overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.span
@@ -188,9 +393,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
               <span className="font-mono text-[10px] tabular-nums text-[#929292] w-8 text-right">
                 {String(scrollPct).padStart(2, '0')}%
               </span>
-            </div>
+            </button>
 
-            <div className="hidden lg:flex items-center gap-1.5" aria-label="Quick section jump">
+            <div className="hidden lg:flex items-center" aria-label="Quick section jump">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
@@ -200,20 +405,24 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                     onClick={() => handleNavigate(item.href)}
                     aria-label={`Jump to ${item.label}`}
                     title={item.label}
-                    className={cn(
-                      'h-1.5 rounded-full transition-all duration-300',
-                      isActive
-                        ? 'w-5 bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.9)]'
-                        : 'w-1.5 bg-white/25 hover:bg-white/60'
-                    )}
-                  />
+                    className="group/dot cursor-pointer p-1.5 flex items-center justify-center"
+                  >
+                    <span
+                      className={cn(
+                        'block h-1.5 rounded-full transition-all duration-300',
+                        isActive
+                          ? 'w-5 bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.9)]'
+                          : 'w-1.5 bg-white/25 group-hover/dot:bg-white/70'
+                      )}
+                    />
+                  </button>
                 );
               })}
             </div>
           </div>
 
           {/* Right: Status Pulse + Menu Trigger */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="relative z-20 flex items-center gap-3 shrink-0">
             <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-[#929292]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8B5CF6] opacity-60" />
@@ -229,7 +438,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
               aria-expanded={menuOpen}
               aria-controls="cinematic-nav-drawer"
               aria-label="Open navigation menu"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
+              className="group relative z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
             >
               <span>Menu</span>
               <Menu className="h-3.5 w-3.5 text-[#A78BFA] transition-all duration-300 group-hover:rotate-90 group-hover:text-[#050505]" />
@@ -238,189 +447,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
         </div>
       </motion.header>
 
-      {/* Slide-Over Architectural Navigation Panel */}
-      <AnimatePresence>
-        {menuOpen && (
-          <div className="fixed inset-0 z-[70]" id="cinematic-nav-drawer">
-            {/* Scrim Backdrop */}
-            <motion.button
-              type="button"
-              aria-label="Close navigation menu"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.28 }}
-              onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm cursor-default"
-            />
-
-            {/* Right-Anchored Panel */}
-            <motion.nav
-              role="dialog"
-              aria-modal="true"
-              aria-label="Primary site navigation"
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-0 right-0 bottom-0 flex w-full sm:w-[78vw] md:w-[62vw] lg:w-[54vw] max-w-[760px] flex-col justify-between overflow-y-auto border-l border-white/10 bg-[#0A0A0A] px-6 sm:px-10 md:px-12 py-6 sm:py-8 shadow-[-40px_0_120px_rgba(0,0,0,0.95)]"
-            >
-              {/* Subtle Architectural Geometric Shapes */}
-              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                <div className="absolute inset-0 nav-diagonal-grid opacity-70" />
-                <div
-                  className="absolute -top-24 -right-24 h-[420px] w-[420px] rounded-full border border-[#8B5CF6]/20"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(139,92,246,0.12) 0%, rgba(10,10,10,0) 70%)',
-                  }}
-                />
-                <div className="absolute top-14 right-10 h-[280px] w-[280px] rounded-full border border-[#A78BFA]/15" />
-                <div className="absolute -bottom-32 -left-24 h-[360px] w-[360px] rounded-full border border-[#8B5CF6]/15" />
-                <div className="absolute top-1/2 right-0 h-px w-full -rotate-12 bg-gradient-to-r from-transparent via-[#8B5CF6]/25 to-transparent" />
-              </div>
-
-              {/* Panel Top Bar */}
-              <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-5">
-                <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#929292]">
-                  <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" />
-                  <span>Index // 01–06</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    requestAnimationFrame(() => menuTriggerRef.current?.focus());
-                  }}
-                  aria-label="Close menu"
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#111111] px-4 py-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
-                >
-                  <span>Close</span>
-                  <X className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" />
-                </button>
-              </div>
-
-              {/* Oversized Condensed Navigation Rows */}
-              <ul
-                className="relative z-10 my-auto py-8 flex flex-col divide-y divide-white/10 border-b border-white/10"
-                onMouseLeave={() => setHoveredId(null)}
-              >
-                {NAV_ITEMS.map((item, idx) => {
-                  const isHighlighted = highlightedId === item.id;
-                  const isCurrentSection = activeSection === item.id;
-                  return (
-                    <motion.li
-                      key={item.id}
-                      initial={{ opacity: 0, x: 36 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 24 }}
-                      transition={{
-                        delay: 0.08 + idx * 0.045,
-                        duration: 0.42,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="relative"
-                    >
-                      <button
-                        ref={(el) => {
-                          navRefs.current[idx] = el;
-                        }}
-                        type="button"
-                        onMouseEnter={() => setHoveredId(item.id)}
-                        onFocus={() => setHoveredId(item.id)}
-                        onClick={() => handleNavigate(item.href)}
-                        className={cn(
-                          'relative flex w-full items-center justify-between px-3 sm:px-5 py-3.5 sm:py-4 text-left transition-colors duration-200 focus-visible:outline-none',
-                          isHighlighted ? 'text-[#050505]' : 'text-[#F5F5F5]'
-                        )}
-                      >
-                        {/* Animated White Horizontal Highlight Bar */}
-                        {isHighlighted && (
-                          <motion.span
-                            layoutId="navActiveHighlight"
-                            transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                            className="absolute inset-0 -z-10 bg-[#F5F5F5]"
-                          />
-                        )}
-
-                        <span className="flex items-baseline gap-4 sm:gap-6">
-                          <span
-                            className={cn(
-                              'font-mono text-[11px] sm:text-xs tracking-[0.18em] transition-colors',
-                              isHighlighted
-                                ? 'text-[#050505]/65'
-                                : isCurrentSection
-                                  ? 'text-[#A78BFA]'
-                                  : 'text-[#929292]'
-                            )}
-                          >
-                            {item.index}
-                          </span>
-                          <span className="flex flex-col">
-                            <span className="font-display text-4xl sm:text-5xl md:text-[3.7rem] font-bold uppercase leading-[0.9] tracking-[-0.01em]">
-                              {item.label}
-                            </span>
-                            {item.subtitle && (
-                              <span
-                                className={cn(
-                                  'mt-0.5 font-mono text-[10px] tracking-[0.2em] uppercase',
-                                  isHighlighted ? 'text-[#050505]/65' : 'text-[#929292]'
-                                )}
-                              >
-                                {item.subtitle}
-                              </span>
-                            )}
-                          </span>
-                        </span>
-
-                        {/* Active Row Circular Arrow Badge */}
-                        <span
-                          className={cn(
-                            'flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all duration-200',
-                            isHighlighted
-                              ? 'border-[#050505] bg-[#050505] text-[#F5F5F5] scale-100 opacity-100'
-                              : 'border-white/15 bg-transparent text-[#929292] scale-90 opacity-60'
-                          )}
-                        >
-                          <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </span>
-                      </button>
-                    </motion.li>
-                  );
-                })}
-              </ul>
-
-              {/* Panel Footer Utility Bar */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-5 text-xs font-mono text-[#929292]">
-                <div className="flex flex-wrap items-center gap-4">
-                  <a
-                    href={`mailto:${PROFILE.email}`}
-                    className="inline-flex items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">{PROFILE.email}</span>
-                    <span className="sm:hidden">Email</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onOpenResume();
-                    }}
-                    className="inline-flex items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
-                  >
-                    <FileText className="h-3.5 w-3.5" />
-                    <span>Resume</span>
-                  </button>
-                </div>
-                <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#929292]/80">
-                  Arrows · Enter · Esc
-                </span>
-              </div>
-            </motion.nav>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Portal Drawer to document.body so no canvas or 3D perspective layer can overlap it */}
+      {typeof document !== 'undefined' ? createPortal(drawerNode, document.body) : null}
     </>
   );
 };
