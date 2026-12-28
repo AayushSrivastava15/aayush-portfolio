@@ -21,6 +21,7 @@ export interface ParticleAgentProps {
   className?: string;
   interactive?: boolean;
   particleCount?: number;
+  lightningStrikeKey?: number;
 }
 
 interface StateConfig {
@@ -615,6 +616,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
   className,
   interactive = true,
   particleCount,
+  lightningStrikeKey = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -628,6 +630,13 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     // Fire a crisp CRT glitch burst on state change
     glitchBurstUntilRef.current = performance.now() + 240;
   }, [state]);
+
+  useEffect(() => {
+    if (lightningStrikeKey > 0) {
+      // Electromagnetic CRT glitch surge synced to background lightning strikes
+      glitchBurstUntilRef.current = performance.now() + 280;
+    }
+  }, [lightningStrikeKey]);
 
   useEffect(() => {
     if (!interactive || typeof window === 'undefined') return;

@@ -416,6 +416,29 @@
   animation-duration: 0.45s;
 }
 
+/* Synchronized lightning-strike illumination for Hero typography */
+.lightning-headline-base {
+  transition: filter 220ms ease-out, text-shadow 220ms ease-out;
+}
+
+.lightning-lit-headline {
+  filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.48))
+    drop-shadow(0 0 6px rgba(245, 245, 255, 0.35));
+}
+
+.lightning-lit-headline-minor {
+  filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.32));
+}
+
+.lightning-lit-outline {
+  -webkit-text-stroke-color: rgba(245, 245, 255, 0.96) !important;
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.65);
+}
+
+.lightning-lit-word {
+  filter: brightness(1.32) drop-shadow(0 0 24px rgba(196, 181, 253, 0.8));
+}
+
 /* Keep smooth scrolling off when reduced motion is preferred */
 @media (prefers-reduced-motion: reduce) {
   html {

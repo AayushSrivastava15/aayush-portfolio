@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { ParticleAgent, type ParticleAgentState } from '@/components/ui/particle-agent';
+import { HeroLightning } from '@/components/ui/HeroLightning';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import {
   BlurWordReveal,
@@ -10,6 +11,7 @@ import {
   RoleTicker,
 } from '@/components/ui/AnimatedText';
 import { PROFILE } from '@/data/portfolio';
+import { cn } from '@/lib/utils';
 
 interface HeroProps {
   onOpenResume: () => void;
@@ -18,21 +20,50 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) => {
   const [localState, setLocalState] = useState<ParticleAgentState>('idle');
+  const [stormFlash, setStormFlash] = useState<'major' | 'minor' | null>(null);
+  const [strikeKey, setStrikeKey] = useState(0);
+  const flashTimerRef = useRef<number | null>(null);
+
   const activeAgentState = agentStateOverride ?? localState;
+
+  const handleLightningStrike = useCallback((strength: 'major' | 'minor') => {
+    setStormFlash(strength);
+    if (strength === 'major') {
+      setStrikeKey((prev) => prev + 1);
+    }
+    if (flashTimerRef.current) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(
+      () => setStormFlash(null),
+      strength === 'major' ? 340 : 190
+    );
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   return (
     <section
       id="top"
       className="relative min-h-[100svh] flex items-center bg-[#050505] pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-x-clip"
     >
-      {/* Subtle architectural background dots + top-right violet wash */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 obsidian-grain opacity-35" />
+      {/* Procedural Weather Lightning Storm Background */}
+      <HeroLightning onStrike={handleLightningStrike} className="z-0" />
+
+      {/* Subtle architectural dots + dark readability veil behind left typography */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] obsidian-grain opacity-30" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 h-[620px] w-[620px] rounded-full blur-3xl opacity-30"
+        className="pointer-events-none absolute inset-0 z-[2]"
         style={{
           background:
-            'radial-gradient(circle, rgba(139,92,246,0.28) 0%, rgba(139,92,246,0.04) 52%, rgba(5,5,5,0) 75%)',
+            'radial-gradient(ellipse 52% 68% at 22% 52%, rgba(5,5,5,0.68) 0%, rgba(5,5,5,0.22) 56%, rgba(5,5,5,0) 100%)',
         }}
       />
 
@@ -45,7 +76,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-[#0A0A0A] px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#929292]"
+              className={cn(
+                'inline-flex items-center gap-2.5 rounded-full border bg-[#0A0A0A]/85 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#929292] transition-all duration-200',
+                stormFlash === 'major'
+                  ? 'border-[#A78BFA]/70 text-[#F5F5F5] shadow-[0_0_20px_rgba(139,92,246,0.35)]'
+                  : 'border-white/10'
+              )}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
               <span>{PROFILE.statusLabel}</span>
@@ -72,8 +108,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               </div>
             </motion.div>
 
-            {/* Main Oversized 3-Line Editorial Headline */}
-            <h1 className="font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]">
+            {/* Main Oversized 3-Line Editorial Headline (lit dynamically by weather lightning) */}
+            <h1
+              className={cn(
+                'lightning-headline-base font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]',
+                stormFlash === 'major' && 'lightning-lit-headline',
+                stormFlash === 'minor' && 'lightning-lit-headline-minor'
+              )}
+            >
               <span className="block">
                 <MaskedWordReveal
                   trigger="mount"
@@ -84,11 +126,21 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
                 />
               </span>
               <span className="block">
-                <span className="editorial-outline mr-3 sm:mr-4 cursor-default">Into</span>
+                <span
+                  className={cn(
+                    'editorial-outline mr-3 sm:mr-4 cursor-default transition-all duration-200',
+                    stormFlash === 'major' && 'lightning-lit-outline'
+                  )}
+                >
+                  Into
+                </span>
                 <CRTGlitchText
                   text="Intelligent"
                   strong
-                  className="editorial-sheen"
+                  className={cn(
+                    'editorial-sheen transition-all duration-200',
+                    stormFlash === 'major' && 'lightning-lit-word'
+                  )}
                 />
               </span>
               <span className="block">
@@ -219,7 +271,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-center"
           >
             <div className="relative w-full h-[460px] sm:h-[580px] lg:h-[740px] xl:h-[800px] max-w-[780px] lg:-mr-6">
-              <ParticleAgent state={activeAgentState} className="w-full h-full" />
+              <ParticleAgent
+                state={activeAgentState}
+                lightningStrikeKey={strikeKey}
+                className="w-full h-full"
+              />
 
               {/* Quiet minimal caption underneath bust */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0A]/85 backdrop-blur-sm px-3.5 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-[#929292]">
