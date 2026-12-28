@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -34,8 +34,20 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
   const [companyWebsite, setCompanyWebsite] = useState(''); // Honeypot
   const [status, setStatus] = useState<SubmitStatus>('idle');
   const [feedback, setFeedback] = useState('');
+  const warmedRef = useRef(false);
 
   const webhookConfigured = Boolean(PROFILE.contactWebhookUrl);
+
+  const warmUpEndpoint = () => {
+    if (!webhookConfigured || warmedRef.current) return;
+    warmedRef.current = true;
+    // Non-blocking warm-up ping while the visitor fills out the form
+    fetch(PROFILE.contactWebhookUrl, {
+      method: 'GET',
+      mode: 'no-cors',
+      cache: 'no-store',
+    }).catch(() => {});
+  };
 
   const buildMailtoHref = () => {
     const resolvedSubject =
@@ -91,9 +103,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
 
     if (!webhookConfigured) {
       setStatus('error');
-      setFeedback(
-        'Google Sheets endpoint is not configured yet (VITE_GOOGLE_SHEET_WEBHOOK_URL is empty). You can still send directly via your email app below.'
-      );
+      setFeedback('Unable to send right now. Please try again or email me directly below.');
       return;
     }
 
@@ -103,6 +113,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
       // Using text/plain avoids CORS preflight OPTIONS failure on Google Apps Script Web Apps
       const response = await fetch(PROFILE.contactWebhookUrl, {
         method: 'POST',
+        keepalive: true,
         headers: {
           'Content-Type': 'text/plain;charset=utf-8',
         },
@@ -117,34 +128,30 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
       });
 
       if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
+        throw new Error('Unable to send right now.');
       }
 
       let data: { ok?: boolean; error?: string } | null = null;
       try {
         data = (await response.json()) as { ok?: boolean; error?: string };
       } catch {
-        throw new Error('Unexpected response from the Google Sheets endpoint.');
+        throw new Error('Unable to send right now.');
       }
 
       if (!data?.ok) {
-        throw new Error(data?.error || 'Could not record your message in Google Sheets.');
+        throw new Error(data?.error || 'Unable to send right now.');
       }
 
       setStatus('success');
-      setFeedback("Message delivered — logged directly to Aayush's Google Sheet.");
+      setFeedback("Thanks for reaching out. I've received your message and will get back to you soon.");
       setSenderName('');
       setSenderEmail('');
       setSubject('');
       setMessage('');
       setCompanyWebsite('');
-    } catch (err) {
+    } catch {
       setStatus('error');
-      setFeedback(
-        err instanceof Error
-          ? `${err.message} You can retry or send via your email client below.`
-          : 'Unable to reach the Google Sheets endpoint. Please try again or use your email client below.'
-      );
+      setFeedback('Unable to send right now. Please try again or email me directly below.');
     }
   };
 
@@ -262,9 +269,10 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             </div>
           </div>
 
-          {/* Right Google Sheets Connected Contact Form */}
+          {/* Right Direct Contact Form */}
           <motion.form
             onSubmit={handleSubmit}
+            onFocus={warmUpEndpoint}
             noValidate
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -283,7 +291,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                     webhookConfigured ? 'bg-[#8B5CF6] animate-pulse' : 'bg-white/30'
                   }`}
                 />
-                {webhookConfigured ? 'Live · Google Sheets' : 'Setup · Sheets Endpoint'}
+                Direct Inbox
               </span>
             </div>
 
@@ -387,34 +395,65 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             </div>
 
             {/* Verified Status Feedback */}
-            {status === 'success' && (
-              <div
-                role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 px-4 py-3 text-xs text-[#F5F5F5] leading-relaxed"
-              >
-                <CheckCircle2 className="h-4 w-4 text-[#A78BFA] shrink-0 mt-0.5" />
-                <span>{feedback}</span>
-              </div>
-            )}
-
-            {status === 'error' && (
-              <div
-                role="alert"
-                className="space-y-2.5 rounded-xl border border-white/20 bg-[#111111] px-4 py-3 text-xs text-[#F5F5F5]/90 leading-relaxed"
-              >
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="h-4 w-4 text-[#A78BFA] shrink-0 mt-0.5" />
-                  <span>{feedback}</span>
-                </div>
-                <a
-                  href={buildMailtoHref()}
-                  className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A78BFA] underline underline-offset-4 hover:text-[#F5F5F5]"
+            <AnimatePresence mode="wait">
+              {status === 'success' && (
+                <motion.div
+                  key="contact-success"
+                  role="status"
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-xl border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 p-4 space-y-2"
                 >
-                  Send via Email Client instead
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            )}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#A78BFA] shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-[#F5F5F5]">
+                          Message sent — thank you!
+                        </p>
+                        <p className="text-xs text-[#F5F5F5]/80 leading-relaxed">{feedback}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatus('idle');
+                      setFeedback('');
+                    }}
+                    className="ml-6 font-mono text-[10px] uppercase tracking-[0.16em] text-[#A78BFA] underline underline-offset-4 transition hover:text-[#F5F5F5]"
+                  >
+                    Send another
+                  </button>
+                </motion.div>
+              )}
+
+              {status === 'error' && (
+                <motion.div
+                  key="contact-error"
+                  role="alert"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24 }}
+                  className="space-y-2.5 rounded-xl border border-white/20 bg-[#111111] px-4 py-3 text-xs text-[#F5F5F5]/90 leading-relaxed"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="h-4 w-4 text-[#A78BFA] shrink-0 mt-0.5" />
+                    <span>{feedback}</span>
+                  </div>
+                  <a
+                    href={buildMailtoHref()}
+                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A78BFA] underline underline-offset-4 hover:text-[#F5F5F5]"
+                  >
+                    Send via Email Client instead
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <button
               type="submit"
@@ -435,9 +474,14 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             </button>
 
             <p className="text-[11px] text-[#929292] leading-relaxed">
-              {webhookConfigured
-                ? `Submissions are saved directly to Aayush's private message sheet. Prefer email? Write to ${PROFILE.email}.`
-                : `Once VITE_GOOGLE_SHEET_WEBHOOK_URL is added, submissions go straight into Aayush's Google Sheet. Fallback email: ${PROFILE.email}.`}
+              Typical response time is within 24 hours. Prefer email directly? Write to{' '}
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="text-[#F5F5F5]/85 underline decoration-white/25 underline-offset-4 hover:text-[#A78BFA]"
+              >
+                {PROFILE.email}
+              </a>
+              .
             </p>
           </motion.form>
         </div>
