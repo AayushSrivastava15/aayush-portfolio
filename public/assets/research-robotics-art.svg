@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" fill="none">
+  <defs>
+    <radialGradient id="rrBg" cx="52%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.24" />
+      <stop offset="44%" stop-color="#3B0764" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#050505" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="chassisDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191920" />
+      <stop offset="50%" stop-color="#0B0B0F" />
+      <stop offset="100%" stop-color="#050505" />
+    </linearGradient>
+    <linearGradient id="rimViolet" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.1" />
+      <stop offset="50%" stop-color="#A78BFA" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.25" />
+    </linearGradient>
+    <filter id="rrGlow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="9" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="rrTight" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="#050505" />
+  <rect width="1600" height="900" fill="url(#rrBg)" />
+
+  <!-- Tactical Radar & Spatial Decision Grid -->
+  <g transform="translate(800 370)" opacity="0.25">
+    <circle r="460" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="0.9" />
+    <circle r="340" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="6 10" />
+    <circle r="220" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="0.9" />
+    <line x1="-540" y1="0" x2="540" y2="0" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="0.8" />
+    <line x1="0" y1="-340" x2="0" y2="340" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="0.8" />
+    <line x1="-380" y1="-220" x2="380" y2="220" stroke="#8B5CF6" stroke-opacity="0.26" stroke-width="0.8" />
+    <line x1="380" y1="-220" x2="-380" y2="220" stroke="#8B5CF6" stroke-opacity="0.26" stroke-width="0.8" />
+  </g>
+
+  <!-- Minimalist Angular Matte-Black Robotic Chassis Silhouette -->
+  <g transform="translate(800 660)">
+    <!-- Broad angular base -->
+    <polygon points="-380,150 -250,-25 -100,-72 100,-72 250,-25 380,150" fill="url(#chassisDark)" stroke="url(#rimViolet)" stroke-width="1.35" />
+    <!-- Armored upper bevel plates -->
+    <polygon points="-240,-18 -110,-96 110,-96 240,-18 145,25 -145,25" fill="#0B0B0F" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.1" />
+    <!-- Center turret sensor crown -->
+    <polygon points="-92,-96 -42,-158 42,-158 92,-96" fill="#0D0D12" stroke="#A78BFA" stroke-opacity="0.52" stroke-width="1.2" />
+    <rect x="-26" y="-140" width="52" height="5" rx="2.5" fill="#A78BFA" filter="url(#rrTight)" />
+    <!-- Shoulder armor seams -->
+    <line x1="-250" y1="-25" x2="-145" y2="25" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" />
+    <line x1="250" y1="-25" x2="145" y2="25" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1" />
+  </g>
+
+  <!-- Hovering Autonomous Decision-Making Neural Topology -->
+  <g stroke-linecap="round">
+    <g stroke="#8B5CF6" stroke-opacity="0.52" stroke-width="1.15">
+      <line x1="800" y1="502" x2="640" y2="380" />
+      <line x1="800" y1="502" x2="800" y2="345" />
+      <line x1="800" y1="502" x2="960" y2="380" />
+      <line x1="640" y1="380" x2="520" y2="245" />
+      <line x1="640" y1="380" x2="720" y2="215" />
+      <line x1="800" y1="345" x2="720" y2="215" />
+      <line x1="800" y1="345" x2="880" y2="215" />
+      <line x1="960" y1="380" x2="880" y2="215" />
+      <line x1="960" y1="380" x2="1080" y2="245" />
+      <line x1="720" y1="215" x2="800" y2="128" />
+      <line x1="880" y1="215" x2="800" y2="128" />
+    </g>
+    <g stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="0.9">
+      <line x1="520" y1="245" x2="800" y2="128" />
+      <line x1="1080" y1="245" x2="800" y2="128" />
+      <line x1="640" y1="380" x2="960" y2="380" />
+      <line x1="720" y1="215" x2="880" y2="215" />
+    </g>
+  </g>
+
+  <!-- Neural Topology Decision Nodes -->
+  <g filter="url(#rrTight)">
+    <circle cx="800" cy="128" r="7" fill="#F5F5F5" />
+    <circle cx="520" cy="245" r="4.5" fill="#A78BFA" />
+    <circle cx="720" cy="215" r="5" fill="#F5F5F5" />
+    <circle cx="880" cy="215" r="5" fill="#A78BFA" />
+    <circle cx="1080" cy="245" r="4.5" fill="#8B5CF6" />
+    <circle cx="640" cy="380" r="5" fill="#8B5CF6" />
+    <circle cx="800" cy="345" r="6" fill="#A78BFA" />
+    <circle cx="960" cy="380" r="5" fill="#F5F5F5" />
+  </g>
+
+  <!-- Highlighted Decision Halo around Top Strategy Node -->
+  <circle cx="800" cy="128" r="24" stroke="#A78BFA" stroke-opacity="0.6" stroke-width="1" filter="url(#rrGlow)" />
+  <circle cx="800" cy="345" r="19" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="0.9" stroke-dasharray="3 5" />
+</svg>

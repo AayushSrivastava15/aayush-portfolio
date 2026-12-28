@@ -1,0 +1,891 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { cn } from '@/lib/utils';
+
+export type ParticleAgentState =
+  | 'idle'
+  | 'listening'
+  | 'thinking'
+  | 'research'
+  | 'review'
+  | 'analyse'
+  | 'voice'
+  | 'reading'
+  | 'halo'
+  | 'speaking'
+  | 'error'
+  | 'asleep'
+  | 'streaming';
+
+export interface ParticleAgentProps {
+  state?: ParticleAgentState;
+  className?: string;
+  interactive?: boolean;
+  particleCount?: number;
+}
+
+interface StateConfig {
+  trackCursor: number;
+  headTiltX: number;
+  scanIntensity: number;
+  scanSpeed: number;
+  cranialGlow: number;
+  rippleAmp: number;
+  voiceAmp: number;
+  haloLift: number;
+  streamSpeed: number;
+  dimFactor: number;
+  colorShift: number; // 0 = crisp white/violet, 1 = deep violet, 2 = muted sleep, 3 = subtle amber/rose pulse on error
+  jitter: number;
+}
+
+const STATE_CONFIGS: Record<ParticleAgentState, StateConfig> = {
+  idle: {
+    trackCursor: 1.0,
+    headTiltX: 0.0,
+    scanIntensity: 0.08,
+    scanSpeed: 0.65,
+    cranialGlow: 0.18,
+    rippleAmp: 0.012,
+    voiceAmp: 0.0,
+    haloLift: 0.15,
+    streamSpeed: 0.0,
+    dimFactor: 1.0,
+    colorShift: 0.0,
+    jitter: 0.008,
+  },
+  listening: {
+    trackCursor: 0.72,
+    headTiltX: -0.04,
+    scanIntensity: 0.18,
+    scanSpeed: 1.1,
+    cranialGlow: 0.35,
+    rippleAmp: 0.045,
+    voiceAmp: 0.08,
+    haloLift: 0.32,
+    streamSpeed: 0.05,
+    dimFactor: 1.06,
+    colorShift: 0.32,
+    jitter: 0.01,
+  },
+  thinking: {
+    trackCursor: 0.14,
+    headTiltX: 0.05,
+    scanIntensity: 0.25,
+    scanSpeed: 1.4,
+    cranialGlow: 0.72,
+    rippleAmp: 0.025,
+    voiceAmp: 0.0,
+    haloLift: 0.55,
+    streamSpeed: 0.18,
+    dimFactor: 1.08,
+    colorShift: 0.65,
+    jitter: 0.014,
+  },
+  research: {
+    trackCursor: 0.22,
+    headTiltX: 0.02,
+    scanIntensity: 0.92,
+    scanSpeed: 1.85,
+    cranialGlow: 0.54,
+    rippleAmp: 0.02,
+    voiceAmp: 0.0,
+    haloLift: 0.78,
+    streamSpeed: 0.12,
+    dimFactor: 1.12,
+    colorShift: 0.58,
+    jitter: 0.01,
+  },
+  review: {
+    trackCursor: 0.28,
+    headTiltX: 0.07,
+    scanIntensity: 0.65,
+    scanSpeed: 1.25,
+    cranialGlow: 0.42,
+    rippleAmp: 0.016,
+    voiceAmp: 0.0,
+    haloLift: 0.42,
+    streamSpeed: 0.05,
+    dimFactor: 1.05,
+    colorShift: 0.45,
+    jitter: 0.009,
+  },
+  analyse: {
+    trackCursor: 0.12,
+    headTiltX: 0.04,
+    scanIntensity: 0.85,
+    scanSpeed: 2.1,
+    cranialGlow: 0.62,
+    rippleAmp: 0.032,
+    voiceAmp: 0.0,
+    haloLift: 0.64,
+    streamSpeed: 0.24,
+    dimFactor: 1.1,
+    colorShift: 0.78,
+    jitter: 0.016,
+  },
+  voice: {
+    trackCursor: 0.55,
+    headTiltX: -0.02,
+    scanIntensity: 0.16,
+    scanSpeed: 1.2,
+    cranialGlow: 0.34,
+    rippleAmp: 0.038,
+    voiceAmp: 0.85,
+    haloLift: 0.4,
+    streamSpeed: 0.08,
+    dimFactor: 1.08,
+    colorShift: 0.35,
+    jitter: 0.012,
+  },
+  reading: {
+    trackCursor: 0.15,
+    headTiltX: 0.14,
+    scanIntensity: 0.74,
+    scanSpeed: 0.95,
+    cranialGlow: 0.38,
+    rippleAmp: 0.012,
+    voiceAmp: 0.0,
+    haloLift: 0.35,
+    streamSpeed: 0.02,
+    dimFactor: 1.02,
+    colorShift: 0.28,
+    jitter: 0.007,
+  },
+  halo: {
+    trackCursor: 0.35,
+    headTiltX: -0.03,
+    scanIntensity: 0.15,
+    scanSpeed: 0.9,
+    cranialGlow: 0.58,
+    rippleAmp: 0.02,
+    voiceAmp: 0.0,
+    haloLift: 1.0,
+    streamSpeed: 0.1,
+    dimFactor: 1.14,
+    colorShift: 0.7,
+    jitter: 0.008,
+  },
+  speaking: {
+    trackCursor: 0.65,
+    headTiltX: -0.01,
+    scanIntensity: 0.18,
+    scanSpeed: 1.35,
+    cranialGlow: 0.32,
+    rippleAmp: 0.035,
+    voiceAmp: 1.0,
+    haloLift: 0.42,
+    streamSpeed: 0.14,
+    dimFactor: 1.1,
+    colorShift: 0.26,
+    jitter: 0.014,
+  },
+  error: {
+    trackCursor: 0.05,
+    headTiltX: 0.06,
+    scanIntensity: 0.45,
+    scanSpeed: 3.4,
+    cranialGlow: 0.75,
+    rippleAmp: 0.06,
+    voiceAmp: 0.0,
+    haloLift: 0.1,
+    streamSpeed: 0.0,
+    dimFactor: 0.95,
+    colorShift: 1.0,
+    jitter: 0.042,
+  },
+  asleep: {
+    trackCursor: 0.0,
+    headTiltX: 0.22,
+    scanIntensity: 0.0,
+    scanSpeed: 0.2,
+    cranialGlow: 0.06,
+    rippleAmp: 0.006,
+    voiceAmp: 0.0,
+    haloLift: 0.0,
+    streamSpeed: 0.0,
+    dimFactor: 0.42,
+    colorShift: 0.18,
+    jitter: 0.003,
+  },
+  streaming: {
+    trackCursor: 0.32,
+    headTiltX: -0.02,
+    scanIntensity: 0.42,
+    scanSpeed: 1.9,
+    cranialGlow: 0.48,
+    rippleAmp: 0.028,
+    voiceAmp: 0.15,
+    haloLift: 0.62,
+    streamSpeed: 1.0,
+    dimFactor: 1.1,
+    colorShift: 0.62,
+    jitter: 0.016,
+  },
+};
+
+const VERTEX_SHADER = `
+  precision highp float;
+
+  attribute vec3 aPosition;
+  attribute float aSeed;
+  attribute float aRole; // 0.0 = bust, 1.0 = halo, 2.0 = aura/stream
+  attribute float aSize;
+
+  uniform float uTime;
+  uniform float uDpr;
+  uniform float uAspect;
+  uniform vec2 uRot;
+  uniform float uScanIntensity;
+  uniform float uScanSpeed;
+  uniform float uCranialGlow;
+  uniform float uRippleAmp;
+  uniform float uVoiceAmp;
+  uniform float uHaloLift;
+  uniform float uStreamSpeed;
+  uniform float uJitter;
+
+  varying float vDepth;
+  varying float vRole;
+  varying float vHighlight;
+  varying float vSeed;
+
+  mat2 rot2(float a) {
+    float c = cos(a);
+    float s = sin(a);
+    return mat2(c, -s, s, c);
+  }
+
+  void main() {
+    vec3 p = aPosition;
+
+    // Gentle organic breathing
+    float breath = sin(uTime * 1.15 + aSeed * 6.2831) * 0.008;
+    p.y += breath * (aRole < 0.5 ? 1.0 : 0.4);
+
+    float highlight = 0.0;
+
+    // Cranial wave for thinking / analyse / halo
+    float cranialMask = smoothstep(0.18, 0.56, p.y);
+    float cranialWave = sin(p.x * 8.0 + uTime * 2.8 + aSeed * 4.0) * 0.5 + 0.5;
+    highlight += cranialMask * cranialWave * uCranialGlow;
+
+    // Subtle concentric listening / breathing ripple
+    float dist = length(p.xy - vec2(0.0, 0.16));
+    float ripple = sin(dist * 15.0 - uTime * 3.4) * uRippleAmp;
+    p += normalize(p + vec3(0.0001)) * ripple * (aRole < 1.5 ? 1.0 : 0.5);
+
+    // Speaking / voice lower-face harmonic vibration
+    if (uVoiceAmp > 0.001 && aRole < 0.5) {
+      float mouthMask = exp(-pow((p.y - 0.12) * 8.5, 2.0)) * smoothstep(-0.08, 0.24, p.z);
+      float speechWave = sin(uTime * 18.0 + p.x * 16.0 + aSeed * 12.0);
+      p.z += mouthMask * speechWave * 0.022 * uVoiceAmp;
+      p.x += mouthMask * speechWave * 0.008 * uVoiceAmp;
+      highlight += mouthMask * abs(speechWave) * 0.9 * uVoiceAmp;
+    }
+
+    // Horizontal scanner plane for research / review / analyse / reading
+    float scanY = sin(uTime * uScanSpeed) * 0.68 + 0.04;
+    float scanBand = exp(-pow((p.y - scanY) * 10.5, 2.0));
+    highlight += scanBand * uScanIntensity * 1.15;
+
+    // Overhead halo ring elevation & orbit
+    if (aRole > 0.5 && aRole < 1.5) {
+      float angle = uTime * (0.42 + uHaloLift * 0.55) + aSeed * 6.28318;
+      float r = length(p.xz) * (0.86 + 0.14 * sin(uTime * 1.4 + aSeed * 5.0));
+      p.x = cos(angle) * r;
+      p.z = sin(angle) * r;
+      p.y += uHaloLift * 0.16;
+      highlight += 0.35 + uHaloLift * 0.55;
+    }
+
+    // Ambient / streaming vertical flow particles
+    if (aRole > 1.5) {
+      float flow = fract(aSeed + uTime * (0.04 + uStreamSpeed * 0.28));
+      p.y = -0.82 + flow * 1.72;
+      float swirl = uTime * (0.28 + uStreamSpeed * 0.6) + aSeed * 12.566;
+      float radius = 0.68 + sin(flow * 3.14159) * 0.24 + (aSeed - 0.5) * 0.18;
+      p.x = cos(swirl) * radius;
+      p.z = sin(swirl) * radius;
+      highlight += uStreamSpeed * 0.65 * sin(flow * 3.14159);
+    }
+
+    // Micro jitter (heightened subtly in error/thinking states)
+    p.x += sin(uTime * 9.0 + aSeed * 54.1) * uJitter;
+    p.y += cos(uTime * 8.3 + aSeed * 41.7) * uJitter;
+
+    // Apply cursor/state yaw & pitch rotation to bust & halo
+    if (aRole < 1.5) {
+      p.yz = rot2(uRot.x) * p.yz;
+      p.xz = rot2(uRot.y) * p.xz;
+    }
+
+    // Perspective projection tuned so the bust fills ~79% of container height with sculptural presence
+    float camDist = 2.22;
+    float zView = camDist - p.z;
+    float fovScale = 2.65 / max(zView, 0.3);
+
+    vec2 projected = vec2(p.x / max(uAspect, 0.75), p.y + 0.04) * fovScale;
+    gl_Position = vec4(projected, clamp(-p.z * 0.25, -1.0, 1.0), 1.0);
+
+    float pointBase = aSize * fovScale * uDpr * 1.45;
+    gl_PointSize = clamp(pointBase * (1.0 + highlight * 0.38), 1.4, 12.5);
+
+    vDepth = clamp((p.z + 0.55) / 1.15, 0.0, 1.0);
+    vRole = aRole;
+    vHighlight = clamp(highlight, 0.0, 1.4);
+    vSeed = aSeed;
+  }
+`;
+
+const FRAGMENT_SHADER = `
+  precision highp float;
+
+  uniform float uDimFactor;
+  uniform float uColorShift;
+
+  varying float vDepth;
+  varying float vRole;
+  varying float vHighlight;
+  varying float vSeed;
+
+  void main() {
+    vec2 uv = gl_PointCoord - vec2(0.5);
+    float d = length(uv);
+    if (d > 0.5) discard;
+
+    // Soft glowing circular sprite falloff
+    float core = smoothstep(0.5, 0.04, d);
+    float alpha = pow(core, 1.85);
+
+    vec3 whiteCol = vec3(0.96, 0.96, 0.97);
+    vec3 violetCol = vec3(0.545, 0.361, 0.965);   // #8B5CF6
+    vec3 lavenderCol = vec3(0.655, 0.545, 0.980); // #A78BFA
+    vec3 errorCol = vec3(0.96, 0.38, 0.52);
+
+    float purpleMix = clamp(
+      (1.0 - vDepth) * 0.65 +
+      vSeed * 0.25 +
+      uColorShift * 0.55 +
+      (vRole > 0.5 ? 0.55 : 0.0),
+      0.0,
+      1.0
+    );
+
+    vec3 baseCol = mix(whiteCol, lavenderCol, purpleMix * 0.72);
+    baseCol = mix(baseCol, violetCol, clamp(purpleMix * 0.8 - 0.15, 0.0, 0.85));
+
+    if (vHighlight > 0.05) {
+      baseCol = mix(baseCol, lavenderCol, clamp(vHighlight * 0.55, 0.0, 0.85));
+      baseCol = mix(baseCol, whiteCol, clamp((vHighlight - 0.55) * 0.5, 0.0, 0.55));
+    }
+
+    if (uColorShift > 0.92) {
+      baseCol = mix(baseCol, errorCol, (uColorShift - 0.92) * 8.0);
+    }
+
+    float depthFade = 0.34 + 0.66 * vDepth;
+    float roleAlpha = vRole > 1.5 ? 0.42 : (vRole > 0.5 ? 0.68 : 0.92);
+    float finalAlpha = alpha * depthFade * roleAlpha * uDimFactor * (0.68 + vHighlight * 0.42);
+
+    gl_FragColor = vec4(baseCol * (0.95 + vHighlight * 0.35), clamp(finalAlpha, 0.0, 0.96));
+  }
+`;
+
+// Deterministic pseudo-random generator for stable bust sculpture across renders
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildBustGeometry(totalCount: number) {
+  const rand = mulberry32(20261228);
+  const positions = new Float32Array(totalCount * 3);
+  const seeds = new Float32Array(totalCount);
+  const roles = new Float32Array(totalCount);
+  const sizes = new Float32Array(totalCount);
+
+  const headCount = Math.floor(totalCount * 0.44);
+  const neckCount = Math.floor(totalCount * 0.1);
+  const torsoCount = Math.floor(totalCount * 0.32);
+  const haloCount = Math.floor(totalCount * 0.08);
+
+  let idx = 0;
+
+  // 1. Sculpted faceless human head (cranium + sleek tapered jawline + gentle face plane)
+  for (let i = 0; i < headCount; i++) {
+    const u = rand() * Math.PI * 2;
+    const v = Math.acos(2 * rand() - 1);
+
+    const sx = Math.sin(v) * Math.cos(u);
+    const sy = Math.cos(v);
+    const sz = Math.sin(v) * Math.sin(u);
+
+    // Taper width near jaw (negative sy), broaden slightly at cranium temples
+    const jawTaper = sy < 0 ? 1.0 + sy * 0.36 : 1.0 + Math.sin(sy * Math.PI) * 0.05;
+    let x = sx * 0.235 * jawTaper;
+    let y = sy * 0.305 + 0.255;
+    let z = sz * 0.27;
+
+    // Slight nose-bridge / brow ridge sculptural contour for unmistakable human bust silhouette
+    if (sz > 0.2) {
+      const faceCenter = Math.exp(-Math.pow(sx * 2.8, 2));
+      const brow = Math.exp(-Math.pow((sy - 0.18) * 5.2, 2)) * faceCenter;
+      const chin = Math.exp(-Math.pow((sy + 0.78) * 5.0, 2)) * faceCenter;
+      z += brow * 0.032 + chin * 0.018;
+      // Sleek faceless flattening across mid-face
+      if (sy > -0.65 && sy < 0.35 && Math.abs(sx) < 0.75) {
+        z *= 0.94;
+      }
+    }
+
+    // Slight micro shell jitter so particles feel volumetric, not rigid
+    const jitter = (rand() - 0.5) * 0.012;
+    positions[idx * 3] = x + jitter;
+    positions[idx * 3 + 1] = y + jitter * 0.6;
+    positions[idx * 3 + 2] = z + jitter;
+    seeds[idx] = rand();
+    roles[idx] = 0.0;
+    sizes[idx] = 1.45 + rand() * 1.45;
+    idx++;
+  }
+
+  // 2. Neck cylinder connecting head smoothly to collarbones
+  for (let i = 0; i < neckCount; i++) {
+    const theta = rand() * Math.PI * 2;
+    const h = rand(); // 0 = base, 1 = under jaw
+    const radiusX = 0.118 + Math.pow(1 - h, 1.8) * 0.03;
+    const radiusZ = 0.112 + Math.pow(1 - h, 1.8) * 0.025;
+
+    positions[idx * 3] = Math.cos(theta) * radiusX + (rand() - 0.5) * 0.009;
+    positions[idx * 3 + 1] = -0.185 + h * 0.22;
+    positions[idx * 3 + 2] = Math.sin(theta) * radiusZ - 0.022 + (rand() - 0.5) * 0.009;
+    seeds[idx] = rand();
+    roles[idx] = 0.0;
+    sizes[idx] = 1.3 + rand() * 1.25;
+    idx++;
+  }
+
+  // 3. Broad sculptural shoulders, collarbones & tapering bust chest
+  for (let i = 0; i < torsoCount; i++) {
+    const theta = rand() * Math.PI * 2;
+    const h = rand(); // 0 = bottom bust fade, 1 = shoulder top
+    const shoulderCurve = Math.sin(Math.pow(h, 0.72) * Math.PI * 0.76);
+    const widthX = 0.22 + shoulderCurve * 0.38;
+    const depthZ = 0.12 + shoulderCurve * 0.15;
+
+    const x = Math.cos(theta) * widthX;
+    let y = -0.74 + h * 0.58;
+    const z = Math.sin(theta) * depthZ - 0.03;
+
+    // Gentle collarbone dip near center top
+    if (h > 0.78 && z > 0) {
+      y -= Math.exp(-Math.pow(x * 3.6, 2)) * 0.04;
+    }
+
+    // Drop shoulders gracefully outward
+    const shoulderSlope = Math.pow(Math.abs(x) / 0.58, 2.0) * 0.095;
+    y -= shoulderSlope;
+
+    positions[idx * 3] = x + (rand() - 0.5) * 0.014;
+    positions[idx * 3 + 1] = y + (rand() - 0.5) * 0.014;
+    positions[idx * 3 + 2] = z + (rand() - 0.5) * 0.014;
+    seeds[idx] = rand();
+    roles[idx] = 0.0;
+    sizes[idx] = 1.25 + rand() * 1.5;
+    idx++;
+  }
+
+  // 4. Orbital halo ring hovering around crown
+  for (let i = 0; i < haloCount; i++) {
+    const theta = rand() * Math.PI * 2;
+    const radius = 0.30 + (rand() - 0.5) * 0.038;
+    positions[idx * 3] = Math.cos(theta) * radius;
+    positions[idx * 3 + 1] = 0.56 + (rand() - 0.5) * 0.022;
+    positions[idx * 3 + 2] = Math.sin(theta) * radius;
+    seeds[idx] = rand();
+    roles[idx] = 1.0;
+    sizes[idx] = 1.2 + rand() * 1.25;
+    idx++;
+  }
+
+  // 5. Sparse ambient aura / vertical streaming particles
+  while (idx < totalCount) {
+    const theta = rand() * Math.PI * 2;
+    const radius = 0.62 + rand() * 0.32;
+    positions[idx * 3] = Math.cos(theta) * radius;
+    positions[idx * 3 + 1] = (rand() - 0.5) * 1.5;
+    positions[idx * 3 + 2] = Math.sin(theta) * radius;
+    seeds[idx] = rand();
+    roles[idx] = 2.0;
+    sizes[idx] = 0.95 + rand() * 1.1;
+    idx++;
+  }
+
+  return { positions, seeds, roles, sizes };
+}
+
+function compileShader(gl: WebGLRenderingContext, type: number, source: string) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader(shader);
+    return null;
+  }
+  return shader;
+}
+
+export const ParticleAgent: React.FC<ParticleAgentProps> = ({
+  state = 'idle',
+  className,
+  interactive = true,
+  particleCount,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stateRef = useRef<ParticleAgentState>(state);
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const [webglFailed, setWebglFailed] = useState(false);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    if (!interactive || typeof window === 'undefined') return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const container = containerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.45;
+      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.45)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.45)));
+      pointerTargetRef.current = { x: nx, y: ny };
+    };
+
+    const handlePointerLeave = () => {
+      pointerTargetRef.current = { x: 0, y: 0 };
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    document.addEventListener('mouseleave', handlePointerLeave);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('mouseleave', handlePointerLeave);
+    };
+  }, [interactive]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container || typeof window === 'undefined') return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.innerWidth < 768;
+    const count = particleCount ?? (isMobile ? 2800 : 6800);
+
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = canvas.getContext('webgl', {
+        alpha: true,
+        antialias: true,
+        premultipliedAlpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      gl = null;
+    }
+
+    if (!gl) {
+      setWebglFailed(true);
+      return;
+    }
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!vs || !fs) {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      setWebglFailed(true);
+      return;
+    }
+
+    const program = gl.createProgram();
+    if (!program) {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      setWebglFailed(true);
+      return;
+    }
+
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      setWebglFailed(true);
+      return;
+    }
+
+    gl.useProgram(program);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.disable(gl.DEPTH_TEST);
+
+    const { positions, seeds, roles, sizes } = buildBustGeometry(count);
+
+    const posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+    const aPosition = gl.getAttribLocation(program, 'aPosition');
+    gl.enableVertexAttribArray(aPosition);
+    gl.vertexAttribPointer(aPosition, 3, gl.FLOAT, false, 0, 0);
+
+    const seedBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+    const aSeed = gl.getAttribLocation(program, 'aSeed');
+    gl.enableVertexAttribArray(aSeed);
+    gl.vertexAttribPointer(aSeed, 1, gl.FLOAT, false, 0, 0);
+
+    const roleBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, roleBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, roles, gl.STATIC_DRAW);
+    const aRole = gl.getAttribLocation(program, 'aRole');
+    gl.enableVertexAttribArray(aRole);
+    gl.vertexAttribPointer(aRole, 1, gl.FLOAT, false, 0, 0);
+
+    const sizeBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, sizeBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.STATIC_DRAW);
+    const aSize = gl.getAttribLocation(program, 'aSize');
+    gl.enableVertexAttribArray(aSize);
+    gl.vertexAttribPointer(aSize, 1, gl.FLOAT, false, 0, 0);
+
+    const uTime = gl.getUniformLocation(program, 'uTime');
+    const uDpr = gl.getUniformLocation(program, 'uDpr');
+    const uAspect = gl.getUniformLocation(program, 'uAspect');
+    const uRot = gl.getUniformLocation(program, 'uRot');
+    const uScanIntensity = gl.getUniformLocation(program, 'uScanIntensity');
+    const uScanSpeed = gl.getUniformLocation(program, 'uScanSpeed');
+    const uCranialGlow = gl.getUniformLocation(program, 'uCranialGlow');
+    const uRippleAmp = gl.getUniformLocation(program, 'uRippleAmp');
+    const uVoiceAmp = gl.getUniformLocation(program, 'uVoiceAmp');
+    const uHaloLift = gl.getUniformLocation(program, 'uHaloLift');
+    const uStreamSpeed = gl.getUniformLocation(program, 'uStreamSpeed');
+    const uJitter = gl.getUniformLocation(program, 'uJitter');
+    const uDimFactor = gl.getUniformLocation(program, 'uDimFactor');
+    const uColorShift = gl.getUniformLocation(program, 'uColorShift');
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let aspect = 1.0;
+    const resize = () => {
+      if (!canvas || !container || !gl) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(rect.width * dpr);
+      const h = Math.floor(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      aspect = canvas.width / Math.max(canvas.height, 1);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    resize();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(container);
+
+    // Smoothly interpolated live parameters
+    const current: StateConfig = { ...STATE_CONFIGS[stateRef.current] };
+    const rot = { x: 0.04, y: -0.18 };
+    let simTime = 0;
+    let lastTs = performance.now();
+    let rafId = 0;
+    let isVisible = true;
+    let contextLost = false;
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    const drawFrame = (ts: number, singleFrame = false) => {
+      if (!gl || contextLost) return;
+
+      const dt = singleFrame ? 0 : Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      simTime += dt;
+
+      const targetCfg = STATE_CONFIGS[stateRef.current];
+      const blend = singleFrame ? 1 : 1 - Math.exp(-dt * 4.5);
+
+      current.trackCursor = lerp(current.trackCursor, targetCfg.trackCursor, blend);
+      current.headTiltX = lerp(current.headTiltX, targetCfg.headTiltX, blend);
+      current.scanIntensity = lerp(current.scanIntensity, targetCfg.scanIntensity, blend);
+      current.scanSpeed = lerp(current.scanSpeed, targetCfg.scanSpeed, blend);
+      current.cranialGlow = lerp(current.cranialGlow, targetCfg.cranialGlow, blend);
+      current.rippleAmp = lerp(current.rippleAmp, targetCfg.rippleAmp, blend);
+      current.voiceAmp = lerp(current.voiceAmp, targetCfg.voiceAmp, blend);
+      current.haloLift = lerp(current.haloLift, targetCfg.haloLift, blend);
+      current.streamSpeed = lerp(current.streamSpeed, targetCfg.streamSpeed, blend);
+      current.dimFactor = lerp(current.dimFactor, targetCfg.dimFactor, blend);
+      current.colorShift = lerp(current.colorShift, targetCfg.colorShift, blend);
+      current.jitter = lerp(current.jitter, targetCfg.jitter, blend);
+
+      const idleDriftY = Math.sin(simTime * 0.45) * 0.11;
+      const targetRotY = -0.1 + idleDriftY + pointerTargetRef.current.x * 0.36 * current.trackCursor;
+      const targetRotX =
+        current.headTiltX + 0.03 + pointerTargetRef.current.y * 0.18 * current.trackCursor;
+
+      rot.y = lerp(rot.y, targetRotY, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
+      rot.x = lerp(rot.x, targetRotX, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.uniform1f(uTime, simTime);
+      gl.uniform1f(uDpr, dpr);
+      gl.uniform1f(uAspect, aspect);
+      gl.uniform2f(uRot, rot.x, rot.y);
+      gl.uniform1f(uScanIntensity, current.scanIntensity);
+      gl.uniform1f(uScanSpeed, current.scanSpeed);
+      gl.uniform1f(uCranialGlow, current.cranialGlow);
+      gl.uniform1f(uRippleAmp, current.rippleAmp);
+      gl.uniform1f(uVoiceAmp, current.voiceAmp);
+      gl.uniform1f(uHaloLift, current.haloLift);
+      gl.uniform1f(uStreamSpeed, current.streamSpeed);
+      gl.uniform1f(uJitter, current.jitter);
+      gl.uniform1f(uDimFactor, current.dimFactor);
+      gl.uniform1f(uColorShift, current.colorShift);
+
+      gl.drawArrays(gl.POINTS, 0, count);
+    };
+
+    const loop = (ts: number) => {
+      if (!isVisible || contextLost) {
+        rafId = 0;
+        return;
+      }
+      drawFrame(ts);
+      rafId = requestAnimationFrame(loop);
+    };
+
+    if (prefersReduced) {
+      drawFrame(performance.now(), true);
+    } else {
+      rafId = requestAnimationFrame(loop);
+    }
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((entry) => entry.isIntersecting);
+              isVisible = visible;
+              if (visible && !prefersReduced && !rafId && !contextLost) {
+                lastTs = performance.now();
+                rafId = requestAnimationFrame(loop);
+              }
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+    io?.observe(container);
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    const handleContextRestored = () => {
+      contextLost = false;
+      setWebglFailed(true);
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      io?.disconnect();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      if (gl) {
+        gl.deleteBuffer(posBuf);
+        gl.deleteBuffer(seedBuf);
+        gl.deleteBuffer(roleBuf);
+        gl.deleteBuffer(sizeBuf);
+        gl.deleteProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+      }
+    };
+  }, [particleCount]);
+
+  return (
+    <div
+      ref={containerRef}
+      className={cn(
+        'relative flex items-center justify-center w-full h-full select-none pointer-events-none',
+        className
+      )}
+      aria-label={`Interactive particle agent visualization in ${state} state`}
+      role="img"
+    >
+      {/* Ambient radial lighting strictly matching obsidian/purple palette */}
+      <div
+        className="absolute inset-0 rounded-full blur-3xl opacity-45 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 42%, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.06) 38%, rgba(5,5,5,0) 70%)',
+        }}
+      />
+
+      {webglFailed ? (
+        <svg
+          viewBox="0 0 320 380"
+          className="relative z-10 w-full h-full max-w-[360px] opacity-85"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <radialGradient id="paFallback" cx="50%" cy="38%" r="45%">
+              <stop offset="0%" stopColor="#F5F5F5" stopOpacity="0.9" />
+              <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="160" cy="74" rx="82" ry="14" stroke="#A78BFA" strokeOpacity="0.5" strokeDasharray="3 6" />
+          <path
+            d="M160 72c38 0 64 28 64 70 0 38-20 72-42 84v32c48 8 88 28 96 76H42c8-48 48-68 96-76v-32c-22-12-42-46-42-84 0-42 26-70 64-70Z"
+            fill="url(#paFallback)"
+            stroke="#A78BFA"
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
+        </svg>
+      ) : (
+        <canvas ref={canvasRef} className="relative z-10 w-full h-full block" />
+      )}
+    </div>
+  );
+};
+
+export default ParticleAgent;

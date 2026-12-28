@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" fill="none">
+  <defs>
+    <radialGradient id="afBg" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.24" />
+      <stop offset="45%" stop-color="#2E1065" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#050505" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="facetTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#232329" />
+      <stop offset="55%" stop-color="#0F0F14" />
+      <stop offset="100%" stop-color="#070709" />
+    </linearGradient>
+    <linearGradient id="facetLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#050506" />
+    </linearGradient>
+    <linearGradient id="facetRight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B1530" />
+      <stop offset="100%" stop-color="#07060A" />
+    </linearGradient>
+    <linearGradient id="laserLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F5F5F5" stop-opacity="0" />
+      <stop offset="70%" stop-color="#F5F5F5" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="laserRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#A78BFA" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0" />
+    </linearGradient>
+    <filter id="afGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="afTight" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3.5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="#050505" />
+  <rect width="1600" height="900" fill="url(#afBg)" />
+
+  <!-- Architectural backdrop hairlines -->
+  <g stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="450" x2="1600" y2="450" />
+    <line x1="800" y1="0" x2="800" y2="900" />
+    <rect x="460" y="140" width="680" height="620" stroke-opacity="0.05" />
+    <circle cx="800" cy="450" r="320" stroke="#8B5CF6" stroke-opacity="0.14" stroke-dasharray="4 8" />
+    <circle cx="800" cy="450" r="415" stroke="#FFFFFF" stroke-opacity="0.05" />
+  </g>
+
+  <!-- Refracted Laser Beams (Cryptographic Validation Rays) -->
+  <g filter="url(#afGlow)">
+    <line x1="60" y1="450" x2="640" y2="450" stroke="url(#laserLeft)" stroke-width="2" />
+    <line x1="960" y1="450" x2="1540" y2="330" stroke="url(#laserRight)" stroke-width="1.8" />
+    <line x1="960" y1="450" x2="1540" y2="450" stroke="url(#laserRight)" stroke-width="2.2" />
+    <line x1="960" y1="450" x2="1540" y2="575" stroke="url(#laserRight)" stroke-width="1.4" />
+  </g>
+
+  <!-- Outer Isometric Shield Frame -->
+  <g transform="translate(800 450)">
+    <polygon
+      points="0,-290 250,-145 250,145 0,290 -250,145 -250,-145"
+      stroke="#FFFFFF"
+      stroke-opacity="0.1"
+      stroke-width="1.1"
+      fill="none"
+    />
+    <polygon
+      points="0,-240 208,-120 208,120 0,240 -208,120 -208,-120"
+      stroke="#8B5CF6"
+      stroke-opacity="0.24"
+      stroke-width="1"
+      fill="none"
+    />
+
+    <!-- Anodized Black Cryptographic Vault Prism -->
+    <!-- Top face -->
+    <polygon points="0,-188 164,-94 0,0 -164,-94" fill="url(#facetTop)" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2" />
+    <!-- Left face -->
+    <polygon points="-164,-94 0,0 0,188 -164,94" fill="url(#facetLeft)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.1" />
+    <!-- Right face -->
+    <polygon points="164,-94 0,0 0,188 164,94" fill="url(#facetRight)" stroke="#A78BFA" stroke-opacity="0.34" stroke-width="1.2" />
+
+    <!-- Inner nested security cube -->
+    <polygon points="0,-96 84,-48 0,0 -84,-48" fill="#0B0B10" stroke="#A78BFA" stroke-opacity="0.58" stroke-width="1.2" />
+    <polygon points="-84,-48 0,0 0,96 -84,48" fill="#070709" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1" />
+    <polygon points="84,-48 0,0 0,96 84,48" fill="#160F29" stroke="#8B5CF6" stroke-opacity="0.65" stroke-width="1.1" />
+
+    <!-- Vertical key-seam aperture -->
+    <line x1="0" y1="-188" x2="0" y2="188" stroke="#A78BFA" stroke-opacity="0.3" stroke-width="1" />
+    <circle cx="0" cy="0" r="28" fill="#8B5CF6" fill-opacity="0.22" filter="url(#afGlow)" />
+    <circle cx="0" cy="0" r="13" fill="#050505" stroke="#A78BFA" stroke-width="1.6" />
+    <circle cx="0" cy="0" r="4.5" fill="#F5F5F5" filter="url(#afTight)" />
+
+    <!-- Vertex Telemetry Anchor Points -->
+    <g fill="#F5F5F5" filter="url(#afTight)">
+      <circle cx="0" cy="-188" r="3" />
+      <circle cx="164" cy="-94" r="3" fill="#A78BFA" />
+      <circle cx="-164" cy="-94" r="3" />
+      <circle cx="164" cy="94" r="3" fill="#8B5CF6" />
+      <circle cx="-164" cy="94" r="3" />
+      <circle cx="0" cy="188" r="3" fill="#A78BFA" />
+    </g>
+  </g>
+
+  <!-- Corner Framing Brackets -->
+  <g stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.2">
+    <path d="M120 150 L120 120 L150 120" />
+    <path d="M1480 150 L1480 120 L1450 120" />
+    <path d="M120 750 L120 780 L150 780" />
+    <path d="M1480 750 L1480 780 L1450 780" />
+  </g>
+</svg>
