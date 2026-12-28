@@ -193,26 +193,27 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               {/* Actions */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/10">
                 <div className="flex flex-wrap items-center gap-3">
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#F5F5F5] transition hover:border-[#8B5CF6]"
-                    >
-                      <Github className="w-4 h-4" />
-                      Source Code
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  )}
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#F5F5F5] px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#050505] font-medium transition hover:bg-[#A78BFA]"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#F5F5F5] px-5 py-2.5 text-xs font-mono uppercase tracking-wider text-[#050505] font-medium transition hover:bg-[#A78BFA]"
                     >
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
                       Live Demo
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#111111] px-5 py-2.5 text-xs font-mono uppercase tracking-wider text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
+                    >
+                      <Github className="w-4 h-4" />
+                      GitHub Repo
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   )}
@@ -229,9 +230,20 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                     </a>
                   )}
                 </div>
-                <span className="text-[11px] font-mono text-[#929292]">
-                  Press ESC to close
-                </span>
+                {project.githubUrl ? (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] font-mono text-[#929292] underline decoration-white/15 underline-offset-4 transition hover:text-[#A78BFA]"
+                  >
+                    {project.githubUrl.replace('https://', '')}
+                  </a>
+                ) : (
+                  <span className="text-[11px] font-mono text-[#929292]">
+                    Press ESC to close
+                  </span>
+                )}
               </div>
             </div>
           </motion.div>

@@ -233,7 +233,7 @@ export const PROJECTS: ProjectItem[] = [
       'Role-guarded frontend and API routes',
     ],
     githubUrl: 'https://github.com/AayushSrivastava15/People-Journey',
-    liveUrl: 'https://people-journey-hr.onrender.com',
+    liveUrl: 'https://people-journey-hr.onrender.com/',
     layout: 'left',
   },
   {
@@ -274,9 +274,37 @@ export const PROJECTS: ProjectItem[] = [
 
 export const GITHUB_PROJECTS: ProjectItem[] = [
   {
+    id: 'certificate-showcase',
+    slug: 'certificate-showcase',
+    index: '04',
+    title: 'Certificate Showcase Portal',
+    tagline:
+      'Dedicated edge-deployed credential archive showcasing verified engineering, cloud, DevOps and AI certifications with one-click verification links.',
+    category: 'Live Edge Portal',
+    stack: ['Next.js', 'React', 'TypeScript', 'Cloudflare Workers', 'Tailwind CSS'],
+    problem:
+      'Verified certificates scattered across emails, PDFs and separate issuer portals are slow for recruiters to review and confirm.',
+    architectureSummary:
+      'High-performance Next.js and TypeScript archive served on Cloudflare Workers for minimal edge latency, pairing curated milestones with direct issuer verification links.',
+    engineeringDecisions: [
+      'Deployed on Cloudflare Workers edge infrastructure for rapid global delivery.',
+      'Organized certifications cleanly with direct issuer verification URLs and credential IDs.',
+      'Kept the interface fast, responsive and uncluttered across desktop and mobile.',
+    ],
+    features: [
+      'Curated archive of verified credentials',
+      'Direct one-click issuer verification links',
+      'Cloudflare Workers edge deployment',
+      'Responsive credential inspection UI',
+    ],
+    githubUrl: 'https://github.com/AayushSrivastava15/aayush-certificate-showcase',
+    liveUrl: 'https://certs.aayushsrivastava.workers.dev/',
+    layout: 'grid',
+  },
+  {
     id: 'querymind-ai',
     slug: 'querymind-ai',
-    index: '04',
+    index: '05',
     title: 'QueryMind AI',
     tagline:
       'Cross-platform natural-language SQL interface for Oracle and PostgreSQL separating untrusted AI SQL generation from deterministic SQL governance.',
@@ -306,7 +334,7 @@ export const GITHUB_PROJECTS: ProjectItem[] = [
   {
     id: 'rightful',
     slug: 'rightful',
-    index: '05',
+    index: '06',
     title: 'Rightful (License Hub)',
     tagline:
       'Open-source multi-tenant software licensing platform with Ed25519 cryptographically signed entitlements, HMAC-SHA-256 keys, node-locking and device heartbeats.',
@@ -336,7 +364,7 @@ export const GITHUB_PROJECTS: ProjectItem[] = [
   {
     id: 'zentro',
     slug: 'zentro',
-    index: '06',
+    index: '07',
     title: 'Zentro',
     tagline:
       'Multi-retailer shopping intelligence platform with cross-store search, side-by-side comparison, curated deals feed, price-drop alerts and hybrid admin CMS.',
@@ -366,7 +394,7 @@ export const GITHUB_PROJECTS: ProjectItem[] = [
   {
     id: 'multi-agent-researcher',
     slug: 'multi-agent-researcher',
-    index: '07',
+    index: '08',
     title: 'Multi-Agent AI Researcher',
     tagline:
       'Autonomous 4-agent pipeline that searches the web, scrapes sources, writes structured 7-section reports and critiques its own output on 5 quality dimensions.',
@@ -396,7 +424,7 @@ export const GITHUB_PROJECTS: ProjectItem[] = [
   {
     id: 'medvault',
     slug: 'medvault',
-    index: '08',
+    index: '09',
     title: 'MedVault',
     tagline:
       'Personal Health Record (PHR) monorepo pairing a cross-platform Flutter app (Riverpod, GoRouter) with a JWT-secured Spring Boot backend for medical records and family tracking.',
@@ -426,7 +454,7 @@ export const GITHUB_PROJECTS: ProjectItem[] = [
   {
     id: 'ai-notification-router',
     slug: 'ai-notification-router',
-    index: '09',
+    index: '10',
     title: 'AI Notification Router',
     tagline:
       'Multimodal WhatsApp notification routing engine built for HackerRank Orchestrate (Aug 2026) deciding notify, digest or mute using deterministic rules, BM25 and GPT-4o.',
@@ -606,18 +634,18 @@ export const CERTIFICATIONS: CertificationItem[] = [
     title: 'Introduction to Software Development',
     issuer: 'Amazon · Coursera',
     category: 'Course Certificate',
-    verificationUrl: '', // Paste verified certificate URL when ready
+    verificationUrl: 'https://coursera.org/verify/CF5XGXWAK0FB',
   },
   {
     title: 'Software Engineer Intern Assessment',
     issuer: 'HackerRank',
     category: 'Skill Assessment',
-    verificationUrl: '', // Paste verified certificate URL when ready
+    verificationUrl: 'https://certs.aayushsrivastava.workers.dev/',
   },
   {
     title: 'JavaScript (Intermediate)',
     issuer: 'HackerRank',
     category: 'Skill Certification',
-    verificationUrl: '', // Paste verified certificate URL when ready
+    verificationUrl: 'https://www.hackerrank.com/certificates/60d55ec280f1',
   },
 ];

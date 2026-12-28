@@ -8,6 +8,57 @@ interface ProjectsProps {
   onSelectProject: (project: ProjectItem) => void;
 }
 
+interface ProjectLinksRowProps {
+  project: ProjectItem;
+  compact?: boolean;
+}
+
+const ProjectLinksRow: React.FC<ProjectLinksRowProps> = ({ project, compact = false }) => {
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {project.liveUrl && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className={
+            compact
+              ? 'inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] font-medium text-[#050505] transition hover:bg-[#A78BFA]'
+              : 'inline-flex items-center gap-2 rounded-full bg-[#F5F5F5] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-[#050505] transition hover:bg-[#A78BFA]'
+          }
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
+          <span>Live Demo</span>
+          <ArrowUpRight className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+        </a>
+      )}
+      {project.githubUrl && (
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className={
+            compact
+              ? 'inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#111111] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]'
+              : 'inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#111111] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]'
+          }
+        >
+          <Github className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          <span>GitHub Repo</span>
+          <ArrowUpRight className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+        </a>
+      )}
+      {!compact && (
+        <span className="inline-flex items-center gap-1.5 pl-1 font-mono text-xs uppercase tracking-[0.16em] text-[#929292] transition group-hover:text-[#F5F5F5]">
+          Case Study <ArrowUpRight className="h-3.5 w-3.5" />
+        </span>
+      )}
+    </div>
+  );
+};
+
 export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
   const [featured, second, third] = PROJECTS;
 
@@ -35,7 +86,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
             </h2>
           </div>
           <p className="text-sm sm:text-base text-[#929292] max-w-md leading-relaxed">
-            Verified builds pulled directly from{' '}
+            Ten verified builds with direct source links and live deployments from{' '}
             <a
               href={PROFILE.links.github}
               target="_blank"
@@ -43,8 +94,8 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
               className="text-[#F5F5F5] underline decoration-white/25 underline-offset-4 transition hover:text-[#A78BFA] hover:decoration-[#8B5CF6]"
             >
               @AayushSrivastava15
-            </a>{' '}
-            across hybrid RAG, multi-tenant SaaS, full-stack web and agentic AI.
+            </a>
+            .
           </p>
         </motion.div>
 
@@ -95,34 +146,8 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
                 <p className="text-sm sm:text-base text-[#929292] leading-relaxed max-w-2xl">
                   {featured.tagline}
                 </p>
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F5F5F5] transition group-hover:text-[#A78BFA]">
-                    Case Study <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                  {featured.githubUrl && (
-                    <a
-                      href={featured.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111111] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
-                    >
-                      <Github className="h-3.5 w-3.5" />
-                      GitHub
-                    </a>
-                  )}
-                  {featured.liveUrl && (
-                    <a
-                      href={featured.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-[#050505] transition hover:bg-[#A78BFA]"
-                    >
-                      Live Demo
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  )}
+                <div className="pt-1">
+                  <ProjectLinksRow project={featured} />
                 </div>
               </div>
               <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-2">
@@ -168,6 +193,12 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                 )}
+                {second.liveUrl && (
+                  <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full border border-[#8B5CF6]/50 bg-[#050505]/85 backdrop-blur-md px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#F5F5F5]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6] animate-pulse" />
+                    Live
+                  </div>
+                )}
               </div>
             </div>
 
@@ -193,34 +224,8 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
                   </span>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F5F5F5] transition group-hover:text-[#A78BFA]">
-                  Case Study <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-                {second.githubUrl && (
-                  <a
-                    href={second.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
-                  >
-                    <Github className="h-3.5 w-3.5" />
-                    GitHub
-                  </a>
-                )}
-                {second.liveUrl && (
-                  <a
-                    href={second.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-[#050505] transition hover:bg-[#A78BFA]"
-                  >
-                    Live Demo
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                )}
+              <div className="pt-2">
+                <ProjectLinksRow project={second} />
               </div>
             </div>
           </motion.article>
@@ -267,34 +272,8 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
                   </span>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F5F5F5] transition group-hover:text-[#A78BFA]">
-                  Case Study <ArrowUpRight className="h-3.5 w-3.5" />
-                </span>
-                {third.githubUrl && (
-                  <a
-                    href={third.githubUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
-                  >
-                    <Github className="h-3.5 w-3.5" />
-                    GitHub
-                  </a>
-                )}
-                {third.liveUrl && (
-                  <a
-                    href={third.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F5F5] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-[#050505] transition hover:bg-[#A78BFA]"
-                  >
-                    Live Demo
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                )}
+              <div className="pt-2">
+                <ProjectLinksRow project={third} />
               </div>
             </div>
 
@@ -313,7 +292,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
           </motion.article>
         )}
 
-        {/* Additional Working GitHub Builds (04–09) */}
+        {/* Additional Working GitHub Builds (04–10) */}
         <div className="pt-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-t border-white/10 pt-10">
             <div className="space-y-2">
@@ -363,6 +342,12 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
                       <span className="text-white/25">/</span>
                       <span className="text-[#929292]">{project.category}</span>
                     </div>
+                    {project.liveUrl && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[#A78BFA] shrink-0">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
+                        Live
+                      </span>
+                    )}
                   </div>
 
                   <h4 className="font-display text-3xl font-bold uppercase leading-[0.94] tracking-tight text-[#F5F5F5] transition-colors group-hover:text-[#A78BFA]">
@@ -387,32 +372,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
-                    <div className="flex items-center gap-2">
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111111] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
-                        >
-                          <Github className="h-3 w-3" />
-                          Code
-                        </a>
-                      )}
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] font-medium text-[#050505] transition hover:bg-[#A78BFA]"
-                        >
-                          Live
-                          <ArrowUpRight className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
+                    <ProjectLinksRow project={project} compact />
                     <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#929292] transition group-hover:text-[#F5F5F5]">
                       Details
                       <ArrowUpRight className="h-3.5 w-3.5" />
