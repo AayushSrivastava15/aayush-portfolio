@@ -245,6 +245,7 @@ const VERTEX_SHADER = `
   uniform float uJitter;
   uniform float uGlitch;
   uniform float uGlitchSeed;
+  uniform float uGlitchPattern;
 
   varying float vDepth;
   varying float vRole;
@@ -320,20 +321,52 @@ const VERTEX_SHADER = `
     p.x += sin(uTime * 9.0 + aSeed * 54.1) * uJitter;
     p.y += cos(uTime * 8.3 + aSeed * 41.7) * uJitter;
 
-    // GPU-native CRT horizontal band tear glitch
+    // Multi-pattern GPU-native CRT glitch engine
     float glitchSlice = 0.0;
     if (uGlitch > 0.001) {
-      float band = floor((p.y + 1.0) * 13.0);
-      float bandRnd = hash11(band * 17.31 + uGlitchSeed * 91.7);
-      if (bandRnd > 0.52) {
-        float tearDir = bandRnd > 0.76 ? 1.0 : -1.0;
-        float tearMag = (0.045 + (bandRnd - 0.52) * 0.28) * uGlitch;
-        p.x += tearDir * tearMag;
-        p.z += tearDir * tearMag * 0.25;
-        glitchSlice = (bandRnd - 0.48) * 2.0 * uGlitch;
+      if (uGlitchPattern < 0.5) {
+        // Pattern 0: Horizontal Tracking Band Tear (15 sharp CRT slices)
+        float band = floor((p.y + 1.0) * 15.0);
+        float bandRnd = hash11(band * 17.31 + uGlitchSeed * 91.7);
+        if (bandRnd > 0.44) {
+          float tearDir = bandRnd > 0.72 ? 1.0 : -1.0;
+          float tearMag = (0.055 + (bandRnd - 0.44) * 0.34) * uGlitch;
+          p.x += tearDir * tearMag;
+          p.z += tearDir * tearMag * 0.28;
+          glitchSlice = (bandRnd - 0.40) * 2.1 * uGlitch;
+        }
+        p.x += sin(p.y * 110.0 + uGlitchSeed * 45.0) * 0.012 * uGlitch;
+      } else if (uGlitchPattern < 1.5) {
+        // Pattern 1: Vertical Sync Roll + Double-Image Ghost Split
+        float splitSign = mod(floor(aSeed * 20.0), 2.0) < 0.5 ? -1.0 : 1.0;
+        p.x += splitSign * 0.068 * uGlitch;
+        p.y += sin(uGlitchSeed * 31.4) * 0.06 * uGlitch;
+        float rollBand = step(0.55, fract(p.y * 2.4 + uGlitchSeed * 5.0));
+        p.x += rollBand * 0.095 * splitSign * uGlitch;
+        glitchSlice = (0.55 + 0.45 * rollBand) * uGlitch;
+      } else if (uGlitchPattern < 2.5) {
+        // Pattern 2: Sweeping Diagonal Static Interference Bar
+        float front = (uGlitchSeed * 2.2 - 1.1);
+        float diag = (p.y * 0.85 + p.x * 0.45) - front;
+        float barMask = exp(-pow(diag * 7.5, 2.0));
+        float noise = hash11(aSeed * 213.7 + uGlitchSeed * 43.9) - 0.5;
+        p.x += barMask * noise * 0.38 * uGlitch;
+        p.y += barMask * noise * 0.12 * uGlitch;
+        p.z += barMask * abs(noise) * 0.2 * uGlitch;
+        glitchSlice = clamp(barMask * 1.35 * uGlitch, 0.0, 1.0);
+      } else {
+        // Pattern 3: Rectangular Block Shift & VGA Signal Dropout
+        vec2 cell = floor((p.xy + 1.0) * vec2(4.0, 6.5));
+        float cellRnd = hash11(cell.x * 13.7 + cell.y * 37.3 + uGlitchSeed * 71.9);
+        if (cellRnd > 0.56) {
+          float dir = cellRnd > 0.78 ? 1.0 : -1.0;
+          p.x += dir * (0.08 + (cellRnd - 0.56) * 0.32) * uGlitch;
+          p.y += (hash11(cellRnd * 19.3) - 0.5) * 0.05 * uGlitch;
+          glitchSlice = (0.65 + (cellRnd - 0.56)) * uGlitch;
+        }
+        // Brief horizontal compression jitter
+        p.x *= 1.0 + sin(uGlitchSeed * 53.0) * 0.06 * uGlitch;
       }
-      // Subtle high-frequency horizontal scanline shiver across entire figure
-      p.x += sin(p.y * 95.0 + uGlitchSeed * 40.0) * 0.009 * uGlitch;
     }
 
     // Apply cursor/state yaw & pitch rotation to bust & halo
@@ -386,6 +419,7 @@ const FRAGMENT_SHADER = `
     vec3 violetCol = vec3(0.545, 0.361, 0.965);   // #8B5CF6
     vec3 lavenderCol = vec3(0.655, 0.545, 0.980); // #A78BFA
     vec3 cyanCol = vec3(0.220, 0.741, 0.973);     // #38BDF8 CRT aberration accent
+    vec3 magentaCol = vec3(0.941, 0.671, 0.988);  // #F0ABFC high-voltage phosphor streak
     vec3 errorCol = vec3(0.96, 0.38, 0.52);
 
     float purpleMix = clamp(
@@ -409,11 +443,11 @@ const FRAGMENT_SHADER = `
       baseCol = mix(baseCol, errorCol, (uColorShift - 0.92) * 8.0);
     }
 
-    // Authentic CRT chromatic flash during torn glitch slices
+    // Authentic CRT chromatic flash during torn glitch slices (cyan / violet / magenta)
     if (vGlitchSlice > 0.05) {
-      vec3 glitchTint = vSeed > 0.48 ? cyanCol : lavenderCol;
-      baseCol = mix(baseCol, glitchTint, clamp(vGlitchSlice * 0.9, 0.0, 0.92));
-      baseCol = mix(baseCol, whiteCol, clamp((vGlitchSlice - 0.5) * 0.6, 0.0, 0.55));
+      vec3 glitchTint = vSeed < 0.36 ? cyanCol : (vSeed < 0.74 ? lavenderCol : magentaCol);
+      baseCol = mix(baseCol, glitchTint, clamp(vGlitchSlice * 0.92, 0.0, 0.95));
+      baseCol = mix(baseCol, whiteCol, clamp((vGlitchSlice - 0.48) * 0.65, 0.0, 0.6));
     }
 
     float depthFade = 0.34 + 0.66 * vDepth;
@@ -726,6 +760,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const uJitter = gl.getUniformLocation(program, 'uJitter');
     const uGlitch = gl.getUniformLocation(program, 'uGlitch');
     const uGlitchSeed = gl.getUniformLocation(program, 'uGlitchSeed');
+    const uGlitchPattern = gl.getUniformLocation(program, 'uGlitchPattern');
     const uDimFactor = gl.getUniformLocation(program, 'uDimFactor');
     const uColorShift = gl.getUniformLocation(program, 'uColorShift');
 
@@ -755,14 +790,16 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const rot = { x: 0.04, y: -0.18 };
     let simTime = 0;
     let lastTs = performance.now();
-    let nextAutoGlitchAt = lastTs + 2400;
+    let nextAutoGlitchAt = lastTs + 900;
     let glitchLevel = 0;
     let glitchSeed = 0.1;
+    let glitchPattern = 0;
     let rafId = 0;
     let isVisible = true;
     let contextLost = false;
 
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const fract = (x: number) => x - Math.floor(x);
 
     const drawFrame = (ts: number, singleFrame = false) => {
       if (!gl || contextLost) return;
@@ -795,18 +832,28 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       rot.y = lerp(rot.y, targetRotY, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
       rot.x = lerp(rot.x, targetRotX, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
 
-      // Schedule organic intermittent CRT glitch bursts (disabled for reduced motion)
+      // High-frequency multi-pattern CRT glitch bursts + occasional double-tap stutter
       if (!singleFrame) {
         if (ts >= nextAutoGlitchAt) {
-          glitchBurstUntilRef.current = ts + 180 + Math.random() * 140;
-          nextAutoGlitchAt = ts + 2800 + Math.random() * 2400;
+          const burstDur = 180 + Math.random() * 160;
+          glitchBurstUntilRef.current = ts + burstDur;
+          glitchPattern = Math.floor(Math.random() * 4);
+          const doubleTap = Math.random() < 0.35;
+          nextAutoGlitchAt = doubleTap
+            ? ts + burstDur + 90 + Math.random() * 50
+            : ts + 750 + Math.random() * 1200;
         }
         const isGlitching = ts < glitchBurstUntilRef.current;
         if (isGlitching) {
-          glitchLevel = 0.72 + Math.random() * 0.45;
-          if (Math.random() > 0.35) glitchSeed = Math.random();
+          glitchLevel = 0.8 + Math.random() * 0.45;
+          // For sweeping diagonal bar (pattern 2), smoothly advance seed across bust
+          if (glitchPattern === 2) {
+            glitchSeed = fract(glitchSeed + dt * 3.8);
+          } else if (Math.random() > 0.28) {
+            glitchSeed = Math.random();
+          }
         } else {
-          glitchLevel = lerp(glitchLevel, 0, 1 - Math.exp(-dt * 18.0));
+          glitchLevel = lerp(glitchLevel, 0, 1 - Math.exp(-dt * 20.0));
           if (glitchLevel < 0.01) glitchLevel = 0;
         }
       } else {
@@ -830,6 +877,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       gl.uniform1f(uJitter, current.jitter);
       gl.uniform1f(uGlitch, glitchLevel);
       gl.uniform1f(uGlitchSeed, glitchSeed);
+      gl.uniform1f(uGlitchPattern, glitchPattern);
       gl.uniform1f(uDimFactor, current.dimFactor);
       gl.uniform1f(uColorShift, current.colorShift);
 

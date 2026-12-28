@@ -59,7 +59,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               className="space-y-2.5"
             >
               <p className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[0.14em] text-[#F5F5F5]">
-                <CRTGlitchText text={PROFILE.name.toUpperCase()} />
+                <CRTGlitchText text={PROFILE.name.toUpperCase()} pattern="scan" />
               </p>
               <div>
                 <RoleTicker

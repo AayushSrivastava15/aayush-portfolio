@@ -30,7 +30,7 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
               <ScrambleLabel text="02 / Selected Work" durationMs={480} />
             </p>
             <h2 className="font-display text-5xl sm:text-6xl md:text-7xl font-bold uppercase leading-[0.88] tracking-tight text-[#F5F5F5]">
-              <CRTGlitchText text="Featured" className="mr-3" />
+              <CRTGlitchText text="Featured" pattern="scan" className="mr-3" />
               <span className="editorial-outline cursor-default">Projects</span>
             </h2>
           </div>

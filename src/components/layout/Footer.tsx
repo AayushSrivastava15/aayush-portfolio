@@ -66,6 +66,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
             <span className="block sm:inline">
               <CRTGlitchText
                 text="Srivastava"
+                pattern="scan"
                 className="editorial-sheen"
               />
             </span>

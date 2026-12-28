@@ -229,16 +229,18 @@ export interface CRTGlitchTextProps {
   text: string;
   className?: string;
   strong?: boolean;
+  pattern?: 'tear' | 'scan';
 }
 
 /**
- * Old-computer-screen horizontal slice + violet/cyan chromatic glitch text.
- * Stays calm most of the time, firing crisp retro CRT bursts intermittently and on hover.
+ * Old-computer-screen multi-pattern horizontal slice + violet/cyan/magenta chromatic glitch text.
+ * Fires frequent varied CRT bursts and intensifies cleanly on hover.
  */
 export const CRTGlitchText: React.FC<CRTGlitchTextProps> = ({
   text,
   className,
   strong = false,
+  pattern = 'tear',
 }) => {
   const prefersReduced = useReducedMotion();
 
@@ -249,7 +251,12 @@ export const CRTGlitchText: React.FC<CRTGlitchTextProps> = ({
   return (
     <span
       data-text={text}
-      className={cn('crt-glitch', strong && 'crt-glitch-strong', className)}
+      className={cn(
+        'crt-glitch',
+        pattern === 'scan' && 'crt-glitch-scan',
+        strong && 'crt-glitch-strong',
+        className
+      )}
     >
       {text}
     </span>
