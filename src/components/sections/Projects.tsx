@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
-import { MaskedWordReveal, ScrambleLabel } from '@/components/ui/AnimatedText';
+import { CRTGlitchText, MaskedWordReveal, ScrambleLabel } from '@/components/ui/AnimatedText';
 import { GITHUB_PROJECTS, PROFILE, PROJECTS, type ProjectItem } from '@/data/portfolio';
 
 interface ProjectsProps {
@@ -30,7 +30,8 @@ export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
               <ScrambleLabel text="02 / Selected Work" durationMs={480} />
             </p>
             <h2 className="font-display text-5xl sm:text-6xl md:text-7xl font-bold uppercase leading-[0.88] tracking-tight text-[#F5F5F5]">
-              <MaskedWordReveal text="Featured Projects" stagger={0.065} />
+              <CRTGlitchText text="Featured" className="mr-3" />
+              <span className="editorial-outline cursor-default">Projects</span>
             </h2>
           </div>
           <p className="text-sm sm:text-base text-[#929292] max-w-md leading-relaxed">

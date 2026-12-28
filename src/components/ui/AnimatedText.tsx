@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 export interface WordSegment {
@@ -221,6 +221,91 @@ export const ScrambleLabel: React.FC<ScrambleLabelProps> = ({
   return (
     <span ref={ref} className={className} aria-label={text}>
       {display}
+    </span>
+  );
+};
+
+export interface CRTGlitchTextProps {
+  text: string;
+  className?: string;
+  strong?: boolean;
+}
+
+/**
+ * Old-computer-screen horizontal slice + violet/cyan chromatic glitch text.
+ * Stays calm most of the time, firing crisp retro CRT bursts intermittently and on hover.
+ */
+export const CRTGlitchText: React.FC<CRTGlitchTextProps> = ({
+  text,
+  className,
+  strong = false,
+}) => {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <span className={className}>{text}</span>;
+  }
+
+  return (
+    <span
+      data-text={text}
+      className={cn('crt-glitch', strong && 'crt-glitch-strong', className)}
+    >
+      {text}
+    </span>
+  );
+};
+
+export interface RoleTickerProps {
+  roles: string[];
+  className?: string;
+  intervalMs?: number;
+}
+
+/**
+ * Smooth editorial role cycler with monospace prefix.
+ */
+export const RoleTicker: React.FC<RoleTickerProps> = ({
+  roles,
+  className,
+  intervalMs = 3200,
+}) => {
+  const prefersReduced = useReducedMotion();
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (prefersReduced || roles.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setIndex((prev) => (prev + 1) % roles.length);
+    }, intervalMs);
+    return () => window.clearInterval(timer);
+  }, [roles.length, intervalMs, prefersReduced]);
+
+  if (prefersReduced) {
+    return (
+      <span className={cn('font-mono text-xs sm:text-[13px] text-[#A78BFA]', className)}>
+        {roles.join(' · ')}
+      </span>
+    );
+  }
+
+  return (
+    <span className={cn('inline-flex items-center gap-2 font-mono text-xs sm:text-[13px]', className)}>
+      <span className="text-[#929292] select-none">&gt; ROLE //</span>
+      <span className="relative inline-block overflow-hidden align-bottom h-[1.35em] min-w-[210px] sm:min-w-[250px]">
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={roles[index]}
+            initial={{ y: '100%', opacity: 0, filter: 'blur(4px)' }}
+            animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+            exit={{ y: '-100%', opacity: 0, filter: 'blur(4px)' }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute left-0 top-0 whitespace-nowrap text-[#A78BFA]"
+          >
+            {roles[index]}
+          </motion.span>
+        </AnimatePresence>
+      </span>
     </span>
   );
 };

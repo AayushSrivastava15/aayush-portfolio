@@ -243,11 +243,18 @@ const VERTEX_SHADER = `
   uniform float uHaloLift;
   uniform float uStreamSpeed;
   uniform float uJitter;
+  uniform float uGlitch;
+  uniform float uGlitchSeed;
 
   varying float vDepth;
   varying float vRole;
   varying float vHighlight;
   varying float vSeed;
+  varying float vGlitchSlice;
+
+  float hash11(float n) {
+    return fract(sin(n) * 43758.5453123);
+  }
 
   mat2 rot2(float a) {
     float c = cos(a);
@@ -313,27 +320,44 @@ const VERTEX_SHADER = `
     p.x += sin(uTime * 9.0 + aSeed * 54.1) * uJitter;
     p.y += cos(uTime * 8.3 + aSeed * 41.7) * uJitter;
 
+    // GPU-native CRT horizontal band tear glitch
+    float glitchSlice = 0.0;
+    if (uGlitch > 0.001) {
+      float band = floor((p.y + 1.0) * 13.0);
+      float bandRnd = hash11(band * 17.31 + uGlitchSeed * 91.7);
+      if (bandRnd > 0.52) {
+        float tearDir = bandRnd > 0.76 ? 1.0 : -1.0;
+        float tearMag = (0.045 + (bandRnd - 0.52) * 0.28) * uGlitch;
+        p.x += tearDir * tearMag;
+        p.z += tearDir * tearMag * 0.25;
+        glitchSlice = (bandRnd - 0.48) * 2.0 * uGlitch;
+      }
+      // Subtle high-frequency horizontal scanline shiver across entire figure
+      p.x += sin(p.y * 95.0 + uGlitchSeed * 40.0) * 0.009 * uGlitch;
+    }
+
     // Apply cursor/state yaw & pitch rotation to bust & halo
     if (aRole < 1.5) {
       p.yz = rot2(uRot.x) * p.yz;
       p.xz = rot2(uRot.y) * p.xz;
     }
 
-    // Perspective projection tuned so the bust fills ~79% of container height with sculptural presence
-    float camDist = 2.22;
+    // Perspective projection tuned so the monumental bust fills the hero frame cleanly
+    float camDist = 2.08;
     float zView = camDist - p.z;
-    float fovScale = 2.65 / max(zView, 0.3);
+    float fovScale = 2.95 / max(zView, 0.3);
 
-    vec2 projected = vec2(p.x / max(uAspect, 0.75), p.y + 0.04) * fovScale;
+    vec2 projected = vec2(p.x / max(uAspect, 0.72), p.y + 0.05) * fovScale;
     gl_Position = vec4(projected, clamp(-p.z * 0.25, -1.0, 1.0), 1.0);
 
-    float pointBase = aSize * fovScale * uDpr * 1.45;
-    gl_PointSize = clamp(pointBase * (1.0 + highlight * 0.38), 1.4, 12.5);
+    float pointBase = aSize * fovScale * uDpr * 1.4;
+    gl_PointSize = clamp(pointBase * (1.0 + highlight * 0.38 + glitchSlice * 0.25), 1.5, 13.0);
 
     vDepth = clamp((p.z + 0.55) / 1.15, 0.0, 1.0);
     vRole = aRole;
     vHighlight = clamp(highlight, 0.0, 1.4);
     vSeed = aSeed;
+    vGlitchSlice = clamp(glitchSlice, 0.0, 1.0);
   }
 `;
 
@@ -347,6 +371,7 @@ const FRAGMENT_SHADER = `
   varying float vRole;
   varying float vHighlight;
   varying float vSeed;
+  varying float vGlitchSlice;
 
   void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
@@ -360,6 +385,7 @@ const FRAGMENT_SHADER = `
     vec3 whiteCol = vec3(0.96, 0.96, 0.97);
     vec3 violetCol = vec3(0.545, 0.361, 0.965);   // #8B5CF6
     vec3 lavenderCol = vec3(0.655, 0.545, 0.980); // #A78BFA
+    vec3 cyanCol = vec3(0.220, 0.741, 0.973);     // #38BDF8 CRT aberration accent
     vec3 errorCol = vec3(0.96, 0.38, 0.52);
 
     float purpleMix = clamp(
@@ -383,11 +409,19 @@ const FRAGMENT_SHADER = `
       baseCol = mix(baseCol, errorCol, (uColorShift - 0.92) * 8.0);
     }
 
-    float depthFade = 0.34 + 0.66 * vDepth;
-    float roleAlpha = vRole > 1.5 ? 0.42 : (vRole > 0.5 ? 0.68 : 0.92);
-    float finalAlpha = alpha * depthFade * roleAlpha * uDimFactor * (0.68 + vHighlight * 0.42);
+    // Authentic CRT chromatic flash during torn glitch slices
+    if (vGlitchSlice > 0.05) {
+      vec3 glitchTint = vSeed > 0.48 ? cyanCol : lavenderCol;
+      baseCol = mix(baseCol, glitchTint, clamp(vGlitchSlice * 0.9, 0.0, 0.92));
+      baseCol = mix(baseCol, whiteCol, clamp((vGlitchSlice - 0.5) * 0.6, 0.0, 0.55));
+    }
 
-    gl_FragColor = vec4(baseCol * (0.95 + vHighlight * 0.35), clamp(finalAlpha, 0.0, 0.96));
+    float depthFade = 0.34 + 0.66 * vDepth;
+    float roleAlpha = vRole > 1.5 ? 0.42 : (vRole > 0.5 ? 0.68 : 0.94);
+    float finalAlpha =
+      alpha * depthFade * roleAlpha * uDimFactor * (0.72 + vHighlight * 0.42 + vGlitchSlice * 0.35);
+
+    gl_FragColor = vec4(baseCol * (0.98 + vHighlight * 0.35 + vGlitchSlice * 0.4), clamp(finalAlpha, 0.0, 0.98));
   }
 `;
 
@@ -551,11 +585,14 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<ParticleAgentState>(state);
+  const glitchBurstUntilRef = useRef(0);
   const pointerTargetRef = useRef({ x: 0, y: 0 });
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     stateRef.current = state;
+    // Fire a crisp CRT glitch burst on state change
+    glitchBurstUntilRef.current = performance.now() + 240;
   }, [state]);
 
   useEffect(() => {
@@ -592,7 +629,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobile = window.innerWidth < 768;
-    const count = particleCount ?? (isMobile ? 2800 : 6800);
+    const count = particleCount ?? (isMobile ? 3200 : 8200);
 
     let gl: WebGLRenderingContext | null = null;
     try {
@@ -687,6 +724,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const uHaloLift = gl.getUniformLocation(program, 'uHaloLift');
     const uStreamSpeed = gl.getUniformLocation(program, 'uStreamSpeed');
     const uJitter = gl.getUniformLocation(program, 'uJitter');
+    const uGlitch = gl.getUniformLocation(program, 'uGlitch');
+    const uGlitchSeed = gl.getUniformLocation(program, 'uGlitchSeed');
     const uDimFactor = gl.getUniformLocation(program, 'uDimFactor');
     const uColorShift = gl.getUniformLocation(program, 'uColorShift');
 
@@ -716,6 +755,9 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const rot = { x: 0.04, y: -0.18 };
     let simTime = 0;
     let lastTs = performance.now();
+    let nextAutoGlitchAt = lastTs + 2400;
+    let glitchLevel = 0;
+    let glitchSeed = 0.1;
     let rafId = 0;
     let isVisible = true;
     let contextLost = false;
@@ -753,6 +795,24 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       rot.y = lerp(rot.y, targetRotY, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
       rot.x = lerp(rot.x, targetRotX, singleFrame ? 1 : 1 - Math.exp(-dt * 5.0));
 
+      // Schedule organic intermittent CRT glitch bursts (disabled for reduced motion)
+      if (!singleFrame) {
+        if (ts >= nextAutoGlitchAt) {
+          glitchBurstUntilRef.current = ts + 180 + Math.random() * 140;
+          nextAutoGlitchAt = ts + 2800 + Math.random() * 2400;
+        }
+        const isGlitching = ts < glitchBurstUntilRef.current;
+        if (isGlitching) {
+          glitchLevel = 0.72 + Math.random() * 0.45;
+          if (Math.random() > 0.35) glitchSeed = Math.random();
+        } else {
+          glitchLevel = lerp(glitchLevel, 0, 1 - Math.exp(-dt * 18.0));
+          if (glitchLevel < 0.01) glitchLevel = 0;
+        }
+      } else {
+        glitchLevel = 0;
+      }
+
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -768,6 +828,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       gl.uniform1f(uHaloLift, current.haloLift);
       gl.uniform1f(uStreamSpeed, current.streamSpeed);
       gl.uniform1f(uJitter, current.jitter);
+      gl.uniform1f(uGlitch, glitchLevel);
+      gl.uniform1f(uGlitchSeed, glitchSeed);
       gl.uniform1f(uDimFactor, current.dimFactor);
       gl.uniform1f(uColorShift, current.colorShift);
 
@@ -884,6 +946,17 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       ) : (
         <canvas ref={canvasRef} className="relative z-10 w-full h-full block" />
       )}
+
+      {/* Subtle retro CRT scanlines */}
+      <div
+        aria-hidden="true"
+        className="crt-scanlines absolute inset-0 z-20 opacity-55 pointer-events-none"
+        style={{
+          maskImage: 'radial-gradient(ellipse 68% 68% at 50% 50%, black 42%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 68% 68% at 50% 50%, black 42%, transparent 100%)',
+        }}
+      />
     </div>
   );
 };

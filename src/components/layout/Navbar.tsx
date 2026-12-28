@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, FileText, Mail, Menu, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '@/data/portfolio';
+import { CRTGlitchText } from '@/components/ui/AnimatedText';
 import { cn } from '@/lib/utils';
 
 interface NavbarProps {
@@ -12,7 +13,9 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+  const [scrollPct, setScrollPct] = useState(0);
+  const lastScrollYRef = useRef(0);
   const navRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -25,12 +28,43 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 28);
+      const y = window.scrollY;
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      setScrollPct(Math.round(Math.min(100, Math.max(0, (y / maxScroll) * 100))));
+
+      if (menuOpen) {
+        setNavVisible(true);
+        lastScrollYRef.current = y;
+        return;
+      }
+
+      if (y < 32) {
+        setNavVisible(true);
+        lastScrollYRef.current = y;
+        return;
+      }
+
+      const delta = y - lastScrollYRef.current;
+      // Per requested behavior: hide on scroll UP, reveal on scroll DOWN
+      if (delta < -6 && y > 48) {
+        setNavVisible(false);
+        lastScrollYRef.current = y;
+      } else if (delta > 6) {
+        setNavVisible(true);
+        lastScrollYRef.current = y;
+      }
     };
+
+    lastScrollYRef.current = window.scrollY;
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [menuOpen]);
+
+  const activeNavItem = NAV_ITEMS.find((n) => n.id === activeSection) ?? NAV_ITEMS[0];
 
   // Lock background scroll cleanly without layout jump while drawer is open
   useEffect(() => {
@@ -98,43 +132,94 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
         className="fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#A78BFA] to-[#F5F5F5] pointer-events-none"
       />
 
-      {/* Minimal Fixed Navigation Header */}
-      <header
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-colors duration-300',
-          scrolled
-            ? 'bg-[#050505]/86 backdrop-blur-md border-b border-white/10'
-            : 'bg-gradient-to-b from-[#050505]/92 via-[#050505]/50 to-transparent border-b border-transparent'
-        )}
+      {/* Floating Obsidian HUD Command Navbar (hides on scroll up, reveals on scroll down) */}
+      <motion.header
+        initial={false}
+        animate={{
+          y: navVisible || menuOpen ? 0 : '-120%',
+          opacity: navVisible || menuOpen ? 1 : 0,
+        }}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none"
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 md:px-10 h-16 sm:h-[74px]">
-          {/* Wordmark / Initials */}
+        <div className="pointer-events-auto relative mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/12 bg-[#08080C]/90 backdrop-blur-xl px-3.5 sm:px-5 h-14 sm:h-[58px] shadow-[0_14px_44px_rgba(0,0,0,0.88),0_0_0_1px_rgba(139,92,246,0.12)] overflow-hidden">
+          {/* Subtle animated violet top rim highlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#A78BFA]/55 to-transparent"
+          />
+
+          {/* Left: Monogram & Wordmark */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="group flex items-center gap-3 text-[#F5F5F5]"
+            className="group flex items-center gap-2.5 sm:gap-3 text-[#F5F5F5] shrink-0"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-[#0A0A0A] font-display text-sm font-bold tracking-wider text-[#F5F5F5] transition group-hover:border-[#8B5CF6]/70 group-hover:text-[#A78BFA]">
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#050505] font-display text-sm font-bold tracking-wider text-[#F5F5F5] transition group-hover:border-[#8B5CF6]/80 group-hover:text-[#A78BFA]">
               {PROFILE.initials}
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.9)]" />
             </span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.22em] text-[#F5F5F5]/90 group-hover:text-[#F5F5F5]">
-              {PROFILE.name}
+            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.2em] text-[#F5F5F5]/90 group-hover:text-[#F5F5F5]">
+              <CRTGlitchText text={PROFILE.name.toUpperCase()} />
             </span>
           </a>
 
-          {/* Status Indicator + Menu Trigger */}
-          <div className="flex items-center gap-4 sm:gap-6">
-            <div className="hidden md:flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#929292]">
+          {/* Center: Live Section Telemetry & Mini Nav Dots */}
+          <div className="hidden md:flex items-center gap-4">
+            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#050505]/80 px-3 py-1">
+              <div className="relative h-4 w-[112px] overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={activeNavItem.id}
+                    initial={{ y: '100%', opacity: 0 }}
+                    animate={{ y: '0%', opacity: 1 }}
+                    exit={{ y: '-100%', opacity: 0 }}
+                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 flex items-center justify-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#A78BFA] whitespace-nowrap"
+                  >
+                    {activeNavItem.index} // {activeNavItem.label}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+              <span className="h-3 w-px bg-white/15" />
+              <span className="font-mono text-[10px] tabular-nums text-[#929292] w-8 text-right">
+                {String(scrollPct).padStart(2, '0')}%
+              </span>
+            </div>
+
+            <div className="hidden lg:flex items-center gap-1.5" aria-label="Quick section jump">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavigate(item.href)}
+                    aria-label={`Jump to ${item.label}`}
+                    title={item.label}
+                    className={cn(
+                      'h-1.5 rounded-full transition-all duration-300',
+                      isActive
+                        ? 'w-5 bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.9)]'
+                        : 'w-1.5 bg-white/25 hover:bg-white/60'
+                    )}
+                  />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Status Pulse + Menu Trigger */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-[#929292]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8B5CF6] opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8B5CF6]" />
               </span>
-              <span>LRS Service</span>
-              <span className="text-white/20">/</span>
-              <span>B.Tech CSE &apos;27</span>
+              <span className="hidden lg:inline">LRS · CSE &apos;27</span>
             </div>
 
             <button
@@ -144,14 +229,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
               aria-expanded={menuOpen}
               aria-controls="cinematic-nav-drawer"
               aria-label="Open navigation menu"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0A0A0A]/90 px-4 py-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#F5F5F5] transition hover:border-[#8B5CF6]/70 hover:bg-[#111111]"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
             >
               <span>Menu</span>
-              <Menu className="h-3.5 w-3.5 text-[#A78BFA] transition-transform duration-300 group-hover:rotate-90" />
+              <Menu className="h-3.5 w-3.5 text-[#A78BFA] transition-all duration-300 group-hover:rotate-90 group-hover:text-[#050505]" />
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Slide-Over Architectural Navigation Panel */}
       <AnimatePresence>

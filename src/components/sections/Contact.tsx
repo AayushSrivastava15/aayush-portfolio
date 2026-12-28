@@ -14,7 +14,12 @@ import {
   Send,
 } from 'lucide-react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { BlurWordReveal, MaskedWordReveal, ScrambleLabel } from '@/components/ui/AnimatedText';
+import {
+  BlurWordReveal,
+  CRTGlitchText,
+  MaskedWordReveal,
+  ScrambleLabel,
+} from '@/components/ui/AnimatedText';
 import { PROFILE } from '@/data/portfolio';
 
 interface ContactProps {
@@ -178,14 +183,17 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
               <ScrambleLabel text="06 / Contact" durationMs={460} />
             </p>
             <h2 className="font-display font-bold uppercase text-[#F5F5F5] text-[clamp(3.1rem,7.2vw,6.2rem)] leading-[0.89] tracking-[-0.02em]">
-              <MaskedWordReveal
-                lineBreakAfter={[2]}
-                stagger={0.065}
-                segments={[
-                  { text: 'Have an idea' },
-                  { text: 'worth building?', className: 'editorial-sheen' },
-                ]}
-              />
+              <span className="block">
+                <MaskedWordReveal text="Have an idea" stagger={0.06} />
+              </span>
+              <span className="block">
+                <CRTGlitchText
+                  text="worth building?"
+                  strong
+                  className="editorial-sheen"
+                />
+                <span className="terminal-cursor" aria-hidden="true" />
+              </span>
             </h2>
             <p className="text-base sm:text-lg text-[#929292] leading-relaxed max-w-xl">
               <BlurWordReveal

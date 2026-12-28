@@ -22,7 +22,7 @@ export const About: React.FC = () => {
                 stagger={0.06}
                 segments={[
                   { text: 'Built for' },
-                  { text: 'Depth & Clarity.', className: 'text-[#929292]' },
+                  { text: 'Depth & Clarity.', className: 'editorial-outline cursor-default' },
                 ]}
               />
             </h2>

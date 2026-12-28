@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUp, ArrowUpRight, FileText, Mail } from 'lucide-react';
-import { MaskedWordReveal } from '@/components/ui/AnimatedText';
+import { CRTGlitchText, MaskedWordReveal } from '@/components/ui/AnimatedText';
 import { NAV_ITEMS, PROFILE } from '@/data/portfolio';
 
 interface FooterProps {
@@ -62,18 +62,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
         {/* Oversized Editorial Display Wordmark */}
         <div className="py-10 sm:py-14 select-none">
           <h2 className="font-display font-extrabold uppercase text-[#F5F5F5] leading-[0.84] tracking-[-0.03em] text-[clamp(3.1rem,11.6vw,10.5rem)] text-center sm:text-left">
-            <MaskedWordReveal
-              stagger={0.09}
-              duration={0.85}
-              segments={[
-                { text: 'Aayush' },
-                {
-                  text: 'Srivastava',
-                  className:
-                    'text-transparent bg-clip-text bg-gradient-to-r from-[#F5F5F5] via-[#F5F5F5] to-[#A78BFA]/70',
-                },
-              ]}
-            />
+            <MaskedWordReveal text="Aayush" stagger={0.09} duration={0.85} />{' '}
+            <span className="block sm:inline">
+              <CRTGlitchText
+                text="Srivastava"
+                className="editorial-sheen"
+              />
+            </span>
           </h2>
         </div>
 

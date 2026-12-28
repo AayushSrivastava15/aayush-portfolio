@@ -3,7 +3,12 @@ import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { ParticleAgent, type ParticleAgentState } from '@/components/ui/particle-agent';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { BlurWordReveal, MaskedWordReveal, ScrambleLabel } from '@/components/ui/AnimatedText';
+import {
+  BlurWordReveal,
+  CRTGlitchText,
+  MaskedWordReveal,
+  RoleTicker,
+} from '@/components/ui/AnimatedText';
 import { PROFILE } from '@/data/portfolio';
 
 interface HeroProps {
@@ -46,35 +51,56 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               <span>{PROFILE.statusLabel}</span>
             </motion.div>
 
-            {/* Name & Role Line */}
+            {/* Name & Live Role Ticker */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-2.5"
             >
-              <p className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[0.12em] text-[#F5F5F5]">
-                <ScrambleLabel text={PROFILE.name.toUpperCase()} trigger="mount" durationMs={520} delay={0.05} />
+              <p className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[0.14em] text-[#F5F5F5]">
+                <CRTGlitchText text={PROFILE.name.toUpperCase()} />
               </p>
-              <p className="font-mono text-xs sm:text-[13px] tracking-[0.06em] text-[#A78BFA]">
-                <ScrambleLabel text={PROFILE.roleLine} trigger="mount" durationMs={640} delay={0.18} />
-              </p>
+              <div>
+                <RoleTicker
+                  roles={[
+                    'Full Stack Developer',
+                    'Backend Systems Engineer',
+                    'Applied AI & RAG Builder',
+                  ]}
+                />
+              </div>
             </motion.div>
 
-            {/* Main Oversized Headline */}
-            <h1 className="font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.9rem,6.1vw,5.4rem)] leading-[0.92] tracking-[-0.02em] max-w-2xl">
-              <MaskedWordReveal
-                trigger="mount"
-                delay={0.12}
-                stagger={0.06}
-                duration={0.78}
-                lineBreakAfter={[2, 4]}
-                segments={[
-                  { text: 'Engineering ideas into' },
-                  { text: 'intelligent', className: 'editorial-sheen' },
-                  { text: 'digital experiences.' },
-                ]}
-              />
+            {/* Main Oversized 3-Line Editorial Headline */}
+            <h1 className="font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]">
+              <span className="block">
+                <MaskedWordReveal
+                  trigger="mount"
+                  delay={0.1}
+                  stagger={0.055}
+                  duration={0.74}
+                  text="Engineering ideas"
+                />
+              </span>
+              <span className="block">
+                <span className="editorial-outline mr-3 sm:mr-4 cursor-default">Into</span>
+                <CRTGlitchText
+                  text="Intelligent"
+                  strong
+                  className="editorial-sheen"
+                />
+              </span>
+              <span className="block">
+                <MaskedWordReveal
+                  trigger="mount"
+                  delay={0.28}
+                  stagger={0.055}
+                  duration={0.74}
+                  text="Digital experiences."
+                />
+                <span className="terminal-cursor" aria-hidden="true" />
+              </span>
             </h1>
 
             {/* Supporting Introduction */}
@@ -192,12 +218,12 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             transition={{ duration: 0.95, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-center"
           >
-            <div className="relative w-full h-[400px] sm:h-[520px] lg:h-[660px] xl:h-[720px] max-w-[680px]">
+            <div className="relative w-full h-[460px] sm:h-[580px] lg:h-[740px] xl:h-[800px] max-w-[780px] lg:-mr-6">
               <ParticleAgent state={activeAgentState} className="w-full h-full" />
 
               {/* Quiet minimal caption underneath bust */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0A]/80 backdrop-blur-sm px-3 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-[#929292]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0A]/85 backdrop-blur-sm px-3.5 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-[#929292]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6] animate-pulse" />
                 <span>Agent // {activeAgentState}</span>
               </div>
             </div>
