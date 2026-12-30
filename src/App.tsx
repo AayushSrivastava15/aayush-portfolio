@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { Home } from '@/pages/Home';
 import { DeveloperPreloader } from '@/components/ui/DeveloperPreloader';
 import { detectPerformanceProfile } from '@/lib/devicePerformance';
@@ -14,6 +15,7 @@ export const App: React.FC = () => {
     <MotionConfig reducedMotion="user">
       <DeveloperPreloader />
       <Home />
+      <Analytics />
     </MotionConfig>
   );
 };
