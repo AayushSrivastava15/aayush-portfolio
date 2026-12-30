@@ -349,6 +349,38 @@
   filter: brightness(1.32) drop-shadow(0 0 24px rgba(196, 181, 253, 0.8));
 }
 
+/* Atmospheric breathing pulse for Hero lightning CSS canopy */
+@keyframes storm-ambient-pulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.storm-ambient-glow {
+  animation: storm-ambient-pulse 5.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Adaptive low-spec GPU overdraw reduction (keeps obsidian & violet aesthetic intact) */
+html.low-spec .blur-3xl {
+  filter: blur(24px) !important;
+}
+
+html.low-spec .backdrop-blur-xl,
+html.low-spec .backdrop-blur-lg,
+html.low-spec .backdrop-blur-md {
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+html.low-spec .storm-ambient-glow {
+  animation: none !important;
+  opacity: 0.85;
+}
+
 /* Keep smooth scrolling off when reduced motion is preferred */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -356,6 +388,7 @@
   }
   .editorial-sheen,
   .terminal-cursor,
+  .storm-ambient-glow,
   .crt-glitch,
   .crt-glitch::before,
   .crt-glitch::after {

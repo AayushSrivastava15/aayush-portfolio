@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { detectPerformanceProfile, isSoftwareWebGL } from '@/lib/devicePerformance';
 
 export type ParticleAgentState =
   | 'idle'
@@ -671,6 +672,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
   const orbitArcRef = useRef<SVGSVGElement>(null);
   const coordRef = useRef<HTMLSpanElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [isSoftRenderer, setIsSoftRenderer] = useState(false);
   const [useCustomCursor, setUseCustomCursor] = useState(false);
 
   useEffect(() => {
@@ -678,7 +680,10 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const fineMq = window.matchMedia('(pointer: fine)');
     const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => {
-      setUseCustomCursor(interactive && fineMq.matches && !reducedMq.matches);
+      const profile = detectPerformanceProfile();
+      setUseCustomCursor(
+        interactive && fineMq.matches && !reducedMq.matches && !profile.isLowSpec && !isSoftRenderer
+      );
     };
     update();
     fineMq.addEventListener('change', update);
@@ -687,7 +692,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       fineMq.removeEventListener('change', update);
       reducedMq.removeEventListener('change', update);
     };
-  }, [interactive]);
+  }, [interactive, isSoftRenderer]);
 
   useEffect(() => {
     stateRef.current = state;
@@ -778,18 +783,17 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const container = containerRef.current;
     if (!canvas || !container || typeof window === 'undefined') return;
 
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const profile = detectPerformanceProfile();
+    const prefersReduced = profile.isReducedMotion;
     const isMobile = window.innerWidth < 768;
-    const count = particleCount ?? (isMobile ? 3200 : 8200);
 
     let gl: WebGLRenderingContext | null = null;
     try {
       gl = canvas.getContext('webgl', {
         alpha: true,
-        antialias: true,
+        antialias: !profile.isLowSpec,
         premultipliedAlpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: profile.isLowSpec ? 'default' : 'high-performance',
       });
     } catch {
       gl = null;
@@ -799,6 +803,19 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       setWebglFailed(true);
       return;
     }
+
+    const softGl = isSoftwareWebGL(gl);
+    if (softGl) {
+      setIsSoftRenderer(true);
+    }
+
+    const effectiveLowSpec = profile.isLowSpec || softGl;
+    const lowSpecCount = isMobile ? 1800 : 2600;
+    const count = effectiveLowSpec
+      ? Math.min(particleCount ?? lowSpecCount, lowSpecCount)
+      : (particleCount ?? profile.particleCount);
+    const dprCap = effectiveLowSpec ? 1 : profile.maxDpr;
+    const frameIntervalMs = effectiveLowSpec ? 1000 / 30 : 0;
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
@@ -884,13 +901,13 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const uDimFactor = gl.getUniformLocation(program, 'uDimFactor');
     const uColorShift = gl.getUniformLocation(program, 'uColorShift');
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     let aspect = 1.0;
     const resize = () => {
       if (!canvas || !container || !gl) return;
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       const w = Math.floor(rect.width * dpr);
       const h = Math.floor(rect.height * dpr);
       if (canvas.width !== w || canvas.height !== h) {
@@ -1006,11 +1023,11 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
         scatterStrength = lerp(scatterStrength, scatterTarget, 1 - Math.exp(-dt * scatterRate));
         if (scatterStrength < 0.004 && !isHoveringRef.current) scatterStrength = 0;
 
-        // Zero-rerender dual-layer quantum reticle animation
-        const coreEl = coreCursorRef.current;
-        const ringEl = ringCursorRef.current;
-        const arcEl = orbitArcRef.current;
-        const coordEl = coordRef.current;
+        // Zero-rerender dual-layer quantum reticle animation (skipped on low-spec / software WebGL)
+        const coreEl = effectiveLowSpec ? null : coreCursorRef.current;
+        const ringEl = effectiveLowSpec ? null : ringCursorRef.current;
+        const arcEl = effectiveLowSpec ? null : orbitArcRef.current;
+        const coordEl = effectiveLowSpec ? null : coordRef.current;
 
         const targetPx = cursorPxTargetRef.current;
         if (isHoveringRef.current && !ringInitialized) {
@@ -1096,6 +1113,10 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const loop = (ts: number) => {
       if (!isVisible || contextLost) {
         rafId = 0;
+        return;
+      }
+      if (frameIntervalMs > 0 && ts - lastTs < frameIntervalMs) {
+        rafId = requestAnimationFrame(loop);
         return;
       }
       drawFrame(ts);

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PROFILE } from '@/data/portfolio';
+import { detectPerformanceProfile } from '@/lib/devicePerformance';
 
 interface BootStep {
   at: number;
@@ -20,10 +21,7 @@ const BOOT_STEPS: BootStep[] = [
 export const DeveloperPreloader: React.FC = () => {
   const [shouldRender, setShouldRender] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return false;
-    }
-    return true;
+    return !detectPerformanceProfile().skipPreloader;
   });
   const [isExiting, setIsExiting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -43,14 +41,15 @@ export const DeveloperPreloader: React.FC = () => {
   useEffect(() => {
     if (!shouldRender) return;
 
+    const profile = detectPerformanceProfile();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     let fontsReady = false;
     let rafId = 0;
     const startedAt = performance.now();
-    const minDurationMs = 1350;
-    const maxHoldMs = 1900;
+    const minDurationMs = profile.isLowSpec ? 900 : 1350;
+    const maxHoldMs = profile.isLowSpec ? 1350 : 1900;
 
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       document.fonts.ready

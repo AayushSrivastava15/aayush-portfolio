@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { detectPerformanceProfile } from '@/lib/devicePerformance';
 
 export interface HeroLightningProps {
   onStrike?: (strength: 'major' | 'minor') => void;
@@ -32,9 +33,10 @@ function buildFractalBolt(
   displace: number,
   width: number,
   depth: number,
+  maxDepth: number,
   out: Segment[]
 ) {
-  if (displace < 4.5 || depth > 6) {
+  if (displace < 4.5 || depth > maxDepth) {
     out.push({ x1, y1, x2, y2, width, depth });
     return;
   }
@@ -42,20 +44,36 @@ function buildFractalBolt(
   const midX = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
   const midY = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace * 0.42;
 
-  buildFractalBolt(x1, y1, midX, midY, displace * 0.54, width, depth + 1, out);
-  buildFractalBolt(midX, midY, x2, y2, displace * 0.54, width, depth + 1, out);
+  buildFractalBolt(x1, y1, midX, midY, displace * 0.54, width, depth + 1, maxDepth, out);
+  buildFractalBolt(midX, midY, x2, y2, displace * 0.54, width, depth + 1, maxDepth, out);
 
   // Organic secondary forks branching downward & outward
-  if (depth < 4 && Math.random() < (depth === 0 ? 0.85 : 0.42)) {
+  if (depth < Math.min(4, maxDepth) && Math.random() < (depth === 0 ? 0.85 : 0.42)) {
     const angle = Math.atan2(y2 - y1, x2 - x1) + (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.5);
     const branchLen = Math.hypot(x2 - x1, y2 - y1) * (0.38 + Math.random() * 0.34);
     const bx = midX + Math.cos(angle) * branchLen;
     const by = midY + Math.sin(angle) * branchLen;
-    buildFractalBolt(midX, midY, bx, by, displace * 0.44, Math.max(width * 0.52, 0.7), depth + 2, out);
+    buildFractalBolt(
+      midX,
+      midY,
+      bx,
+      by,
+      displace * 0.44,
+      Math.max(width * 0.52, 0.7),
+      depth + 2,
+      maxDepth,
+      out
+    );
   }
 }
 
-function createBolt(width: number, height: number, startedAt: number, strength: 'major' | 'minor'): BoltInstance {
+function createBolt(
+  width: number,
+  height: number,
+  startedAt: number,
+  strength: 'major' | 'minor',
+  maxDepth: number
+): BoltInstance {
   const segments: Segment[] = [];
   // Bias origin naturally behind the right Particle Agent and upper-center storm sky
   const originX =
@@ -68,7 +86,7 @@ function createBolt(width: number, height: number, startedAt: number, strength: 
   const displace = strength === 'major' ? Math.min(width, 1400) * 0.13 : Math.min(width, 1400) * 0.085;
   const trunkWidth = strength === 'major' ? 2.4 : 1.5;
 
-  buildFractalBolt(originX, originY, endX, endY, displace, trunkWidth, 0, segments);
+  buildFractalBolt(originX, originY, endX, endY, displace, trunkWidth, 0, maxDepth, segments);
 
   return {
     segments,
@@ -105,14 +123,18 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
     const canvas = canvasRef.current;
     if (!container || !canvas || typeof window === 'undefined') return;
 
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    const profile = detectPerformanceProfile();
+    if (profile.isReducedMotion) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dprCap = profile.isLowSpec ? 1 : 1.5;
+    const frameIntervalMs = 1000 / profile.targetFps;
+    const maxBoltDepth = profile.isLowSpec ? 4 : 6;
+    const enableMinorBolts = !profile.isLowSpec && !profile.isLowNetwork;
+
+    let dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     let cssW = 0;
     let cssH = 0;
 
@@ -121,7 +143,7 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
       if (rect.width === 0 || rect.height === 0) return;
       cssW = rect.width;
       cssH = rect.height;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       canvas.width = Math.floor(cssW * dpr);
       canvas.height = Math.floor(cssH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -136,6 +158,8 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
     // Introductory major strike ~650ms after mount so visitors feel the storm immediately
     let nextMajorAt = now0 + 650;
     let nextMinorAt = now0 + 1850;
+    let lastDrawAt = 0;
+    let canvasDirty = false;
     let rafId = 0;
     let isVisible = true;
 
@@ -209,37 +233,37 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         return;
       }
 
-      ctx.clearRect(0, 0, cssW, cssH);
-
-      // Slow distant intra-cloud violet breathing pulse behind right storm zone
-      const ambientWave = Math.sin(ts * 0.0012) * 0.5 + 0.5;
-      const ambGrad = ctx.createRadialGradient(
-        cssW * 0.72,
-        cssH * 0.14,
-        20,
-        cssW * 0.68,
-        cssH * 0.28,
-        Math.max(cssW, cssH) * 0.55
-      );
-      ambGrad.addColorStop(0, `rgba(139, 92, 246, ${0.065 + ambientWave * 0.045})`);
-      ambGrad.addColorStop(0.55, `rgba(76, 29, 149, ${0.025 + ambientWave * 0.02})`);
-      ambGrad.addColorStop(1, 'rgba(5, 5, 5, 0)');
-      ctx.fillStyle = ambGrad;
-      ctx.fillRect(0, 0, cssW, cssH);
-
       // Trigger major strikes organically every 2.0–4.4s
       if (cssW > 0 && cssH > 0 && ts >= nextMajorAt) {
-        bolts.push(createBolt(cssW, cssH, ts, 'major'));
+        bolts.push(createBolt(cssW, cssH, ts, 'major', maxBoltDepth));
         onStrikeRef.current?.('major');
         nextMajorAt = ts + 2000 + Math.random() * 2400;
       }
 
-      // Trigger minor distant sheet forks between major strikes
-      if (cssW > 0 && cssH > 0 && ts >= nextMinorAt) {
-        bolts.push(createBolt(cssW, cssH, ts, 'minor'));
+      // Trigger minor distant sheet forks between major strikes (skipped on low-spec/low-network)
+      if (enableMinorBolts && cssW > 0 && cssH > 0 && ts >= nextMinorAt) {
+        bolts.push(createBolt(cssW, cssH, ts, 'minor', maxBoltDepth));
         onStrikeRef.current?.('minor');
         nextMinorAt = ts + 1600 + Math.random() * 2200;
       }
+
+      // Skip canvas redraws completely while idle (ambient glow runs on GPU via CSS)
+      if (bolts.length === 0) {
+        if (canvasDirty) {
+          ctx.clearRect(0, 0, cssW, cssH);
+          canvasDirty = false;
+        }
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+
+      if (ts - lastDrawAt < frameIntervalMs) {
+        rafId = requestAnimationFrame(loop);
+        return;
+      }
+      lastDrawAt = ts;
+
+      ctx.clearRect(0, 0, cssW, cssH);
 
       for (let i = bolts.length - 1; i >= 0; i--) {
         const bolt = bolts[i];
@@ -251,6 +275,7 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         renderBolt(bolt, strikeEnvelope(t));
       }
 
+      canvasDirty = true;
       rafId = requestAnimationFrame(loop);
     };
 
@@ -290,6 +315,14 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         style={{
           background:
             'radial-gradient(ellipse 68% 48% at 72% 14%, rgba(139,92,246,0.16) 0%, rgba(76,29,149,0.06) 44%, rgba(5,5,5,0) 76%)',
+        }}
+      />
+      {/* Compositor-only breathing intra-cloud glow moved off the 2D canvas loop */}
+      <div
+        className="storm-ambient-glow absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 55% 46% at 70% 18%, rgba(139,92,246,0.12) 0%, rgba(76,29,149,0.045) 52%, rgba(5,5,5,0) 80%)',
         }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
