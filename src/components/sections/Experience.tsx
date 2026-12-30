@@ -17,7 +17,8 @@ export const Experience: React.FC = () => {
   return (
     <section
       id="experience"
-      className="relative bg-[#050505] border-t border-white/10 py-20 sm:py-28 scroll-mt-16"
+      aria-label="Work Experience"
+      className="relative bg-[#050505] border-t border-white/10 py-16 sm:py-24 md:py-28 scroll-mt-16"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 md:px-10">
         {/* Heading */}
@@ -76,9 +77,9 @@ export const Experience: React.FC = () => {
 
                 {/* Date & Organization Column */}
                 <div className="lg:col-span-4 space-y-3">
-                  <span className="inline-block rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#A78BFA]">
+                  <time className="inline-block rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#A78BFA]">
                     {exp.period}
-                  </span>
+                  </time>
                   <h3 className="font-display text-3xl sm:text-4xl font-bold uppercase leading-[0.95] tracking-tight text-[#F5F5F5]">
                     {exp.company}
                   </h3>

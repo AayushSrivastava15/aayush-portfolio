@@ -8,7 +8,8 @@ export const Research: React.FC = () => {
   return (
     <section
       id="research"
-      className="relative bg-[#050505] border-t border-white/10 py-20 sm:py-28 scroll-mt-16"
+      aria-label="Research, Education and Certifications"
+      className="relative bg-[#050505] border-t border-white/10 py-16 sm:py-24 md:py-28 scroll-mt-16"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 md:px-10 space-y-16 sm:space-y-24">
         {/* Heading */}
@@ -95,9 +96,9 @@ export const Research: React.FC = () => {
                       {item.degree}
                     </h3>
                     <p className="text-sm text-[#F5F5F5]/85">{item.institution}</p>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#929292]">
+                    <time className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#929292]">
                       {item.period}
-                    </p>
+                    </time>
                     {item.note && (
                       <p className="text-xs text-[#929292] leading-relaxed max-w-lg pt-1">
                         {item.note}

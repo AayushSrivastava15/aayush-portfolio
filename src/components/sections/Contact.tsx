@@ -163,7 +163,8 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
   return (
     <section
       id="contact"
-      className="relative bg-[#050505] border-t border-white/10 py-24 sm:py-32 scroll-mt-16 overflow-hidden"
+      aria-label="Contact"
+      className="relative bg-[#050505] border-t border-white/10 py-20 sm:py-28 md:py-32 scroll-mt-16 overflow-hidden"
     >
       {/* Restrained Violet Glow */}
       <div
@@ -204,14 +205,14 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             </p>
 
             {/* Primary Email & Quick Copy */}
-            <div className="space-y-3 pt-2">
+            <address className="not-italic space-y-3 pt-2">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
                 Direct Email
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="text-lg sm:text-2xl font-medium text-[#F5F5F5] underline decoration-white/25 underline-offset-8 transition hover:text-[#A78BFA] hover:decoration-[#8B5CF6] break-all"
+                  className="text-base sm:text-2xl font-medium text-[#F5F5F5] underline decoration-white/25 underline-offset-8 transition hover:text-[#A78BFA] hover:decoration-[#8B5CF6] break-words"
                 >
                   {PROFILE.email}
                 </a>
@@ -219,7 +220,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#F5F5F5] transition hover:border-[#8B5CF6]/70"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#F5F5F5] transition hover:border-[#8B5CF6]/70"
                 >
                   {copied ? (
                     <>
@@ -234,7 +235,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   )}
                 </button>
               </div>
-            </div>
+            </address>
 
             {/* Links Row */}
             <div className="flex flex-wrap items-center gap-3 pt-4">

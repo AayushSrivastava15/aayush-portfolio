@@ -1,0 +1,38 @@
+# Aayush Srivastava — Developer Portfolio
+
+> Computer Science undergraduate, Full Stack Developer, Backend Engineer, and AI/RAG Builder based in Lucknow, India. Currently Software Developer Trainee at LRS Service.
+
+## Profile
+- **Name:** Aayush Srivastava
+- **Roles:** Full Stack Developer, Backend Engineer, AI Enthusiast
+- **Location:** Lucknow, India
+- **Current Role:** Software Developer Trainee at LRS Service (Feb 2026 – Present)
+- **Prior Internship:** Software Engineer Intern at National Informatics Centre (NIC), Government of India (Jun 2025 – Aug 2025)
+- **Education:** B.Tech in Computer Science and Engineering, Amity University, Lucknow (2023–2027 Expected, CGPA 7.78)
+- **Email:** aayushsrivastava200315@gmail.com
+- **GitHub:** https://github.com/AayushSrivastava15
+- **LinkedIn:** https://www.linkedin.com/in/aayush-srivastava-a50692290/
+- **Certificates Portal:** https://certs.aayushsrivastava.workers.dev/
+
+## Experience
+- **LRS Service — Software Developer Trainee (Feb 2026 – Present):** Spring Boot, MySQL, REST APIs, JWT/RBAC, Docker, GitHub Actions. Built production REST APIs, implemented JWT auth & RBAC, reduced endpoint latency by ~35% via indexing and Hibernate query tuning, integrated third-party APIs with retry/circuit-breaker logic.
+- **National Informatics Centre (NIC), Government of India — Software Engineer Intern (Jun 2025 – Aug 2025):** Independently developed a citizen-facing pension eligibility portal using Spring Boot, Java, Rule Engine, HTML/CSS/JS supporting 10,000+ citizen queries.
+
+## Verified Projects (10 Public Builds)
+1. **RAG Intelligence Platform** — Python, FastAPI, LangChain, ChromaDB, Ollama, Firebase. Hybrid BM25 + dense vector retrieval, cross-encoder reranking, SSE streaming, citations. Repo: https://github.com/AayushSrivastava15/RAG-intelligence-platform
+2. **People Journey** — React, TypeScript, Express, PostgreSQL, Firebase Auth. Employee onboarding/offboarding HR platform. Live: https://people-journey-hr.onrender.com/ | Repo: https://github.com/AayushSrivastava15/People-Journey
+3. **AegisFlow** — Next.js 16, React 19, TypeScript, Zustand, Cloud Firestore. Multi-tenant license management & heartbeat telemetry. Repo: https://github.com/AayushSrivastava15/AegisFlow-
+4. **Certificate Showcase Portal** — Next.js, TypeScript, Cloudflare Workers. Live: https://certs.aayushsrivastava.workers.dev/ | Repo: https://github.com/AayushSrivastava15/aayush-certificate-showcase
+5. **QueryMind AI** — Java 21, Spring Boot, React, TypeScript, Oracle, PostgreSQL. Natural-language SQL with deterministic SQL governance. Repo: https://github.com/AayushSrivastava15/QueryMind-AI
+6. **Rightful (License Hub)** — Spring Boot 3.4, React 19, TypeScript, Supabase JWT, Ed25519. Open-source software licensing platform. Repo: https://github.com/AayushSrivastava15/Rightfull
+7. **Zentro** — Next.js, TypeScript, Tailwind CSS, Vercel. Multi-retailer shopping intelligence platform. Live: https://zentro-seven.vercel.app | Repo: https://github.com/AayushSrivastava15/Zentro
+8. **Multi-Agent AI Researcher** — Python, LangChain, Groq LLaMA 3.3, Tavily, BeautifulSoup. Autonomous 4-agent research pipeline. Repo: https://github.com/AayushSrivastava15/Multi-Agent-Researcher
+9. **MedVault** — Flutter, Dart, Riverpod, GoRouter, Spring Boot, JWT. Personal health record monorepo. Repo: https://github.com/AayushSrivastava15/Medvault
+10. **AI Notification Router** — Python, GPT-4o, Okapi BM25, Tesseract OCR, Whisper ASR. HackerRank Orchestrate (Aug 2026) solution. Repo: https://github.com/AayushSrivastava15/Message-Detection
+
+## Research & Certifications
+- **Research Paper (IETE ICCCIS-2025):** "AI-Powered Combat Robots: Autonomous Decision-Making and Adaptive Strategies in Battle"
+- **Amazon · Coursera:** Introduction to Software Development (https://coursera.org/verify/CF5XGXWAK0FB)
+- **HackerRank:** JavaScript (Intermediate) (https://www.hackerrank.com/certificates/60d55ec280f1)
+- **HackerRank:** Software Engineer Intern Assessment (https://certs.aayushsrivastava.workers.dev/)
+- **HackerRank Orchestrate (Aug 2026):** Multimodal AI Notification Router (https://github.com/AayushSrivastava15/Message-Detection)

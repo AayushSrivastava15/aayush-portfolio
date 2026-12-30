@@ -1,0 +1,28 @@
+# Search engines and AI answer engines are welcome to index this portfolio.
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Update domain URL below once deployed to your custom domain
+Sitemap: /sitemap.xml
+# LLM & Answer Engine Summary: /llms.txt

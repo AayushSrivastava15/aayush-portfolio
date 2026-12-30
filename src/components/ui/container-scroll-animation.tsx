@@ -62,7 +62,7 @@ export const ContainerScroll: React.FC<ContainerScrollProps> = ({
     <div
       ref={containerRef}
       className={cn(
-        'relative flex items-center justify-center px-4 sm:px-6 md:px-10 py-14 md:py-24',
+        'relative flex items-center justify-center px-4 sm:px-6 md:px-10 py-10 sm:py-16 md:py-24',
         className
       )}
     >

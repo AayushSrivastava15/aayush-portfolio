@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Hero } from '@/components/sections/Hero';
@@ -9,12 +9,11 @@ import { Experience } from '@/components/sections/Experience';
 import { Skills } from '@/components/sections/Skills';
 import { Research } from '@/components/sections/Research';
 import { Contact } from '@/components/sections/Contact';
+import { ProjectModal } from '@/components/ui/ProjectModal';
+import { ResumeSheetModal } from '@/components/ui/ResumeSheetModal';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { NAV_ITEMS, PROFILE, type ProjectItem } from '@/data/portfolio';
 import type { ParticleAgentState } from '@/components/ui/particle-agent';
-
-const ProjectModal = lazy(() => import('@/components/ui/ProjectModal'));
-const ResumeSheetModal = lazy(() => import('@/components/ui/ResumeSheetModal'));
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
@@ -23,6 +22,12 @@ export const Home: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [agentOverride, setAgentOverride] = useState<ParticleAgentState | null>(null);
+
+  // Guarantee body scroll & pointer state are unlocked on fresh initial load
+  useEffect(() => {
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+  }, []);
 
   const handleOpenResume = () => {
     if (PROFILE.links.resumePdf) {
@@ -53,10 +58,8 @@ export const Home: React.FC = () => {
 
       <Footer onOpenResume={handleOpenResume} />
 
-      <Suspense fallback={null}>
-        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-        <ResumeSheetModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
-      </Suspense>
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ResumeSheetModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </div>
   );
 };

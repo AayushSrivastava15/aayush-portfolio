@@ -35,6 +35,13 @@
     outline: 2px solid #8b5cf6;
     outline-offset: 3px;
   }
+
+  /* Instant zero-delay touch response on interactive elements */
+  a,
+  button,
+  [role='button'] {
+    touch-action: manipulation;
+  }
 }
 
 /* Custom slim obsidian scrollbar */

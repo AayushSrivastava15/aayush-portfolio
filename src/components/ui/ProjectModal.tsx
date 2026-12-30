@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Github, Mail, X } from 'lucide-react';
 import { PROFILE, type ProjectItem } from '@/data/portfolio';
@@ -33,7 +34,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
     };
   }, [project, onClose]);
 
-  return (
+  const modalNode = (
     <AnimatePresence>
       {project && (
         <motion.div
@@ -43,7 +44,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6 md:p-10 overflow-y-auto"
+          className="fixed inset-0 z-[110] isolate flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 md:p-10 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
@@ -251,6 +252,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
       )}
     </AnimatePresence>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : null;
 };
 
 export default ProjectModal;

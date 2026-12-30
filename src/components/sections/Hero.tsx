@@ -51,7 +51,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
   return (
     <section
       id="top"
-      className="relative min-h-[100svh] flex items-center bg-[#050505] pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-x-clip"
+      aria-label="Introduction"
+      className="relative min-h-[100svh] flex items-center bg-[#050505] pt-24 pb-10 sm:pt-28 sm:pb-16 overflow-x-clip"
     >
       {/* Procedural Weather Lightning Storm Background */}
       <HeroLightning onStrike={handleLightningStrike} className="z-0" />
@@ -111,7 +112,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             {/* Main Oversized 3-Line Editorial Headline (lit dynamically by weather lightning) */}
             <h1
               className={cn(
-                'lightning-headline-base font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]',
+                'lightning-headline-base font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.35rem,9vw,5.1rem)] sm:text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]',
                 stormFlash === 'major' && 'lightning-lit-headline',
                 stormFlash === 'minor' && 'lightning-lit-headline-minor'
               )}
@@ -270,7 +271,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             transition={{ duration: 0.95, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-center"
           >
-            <div className="relative w-full h-[460px] sm:h-[580px] lg:h-[740px] xl:h-[800px] max-w-[780px] lg:-mr-6">
+            <div className="relative w-full h-[340px] sm:h-[520px] lg:h-[700px] xl:h-[780px] max-w-[780px] lg:-mr-4 xl:-mr-6">
               <ParticleAgent
                 state={activeAgentState}
                 lightningStrikeKey={strikeKey}

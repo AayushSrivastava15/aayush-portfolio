@@ -16,7 +16,8 @@ export const Skills: React.FC = () => {
   return (
     <section
       id="skills"
-      className="relative bg-[#050505] border-t border-white/10 py-20 sm:py-28 scroll-mt-16"
+      aria-label="Technical Skills"
+      className="relative bg-[#050505] border-t border-white/10 py-16 sm:py-24 md:py-28 scroll-mt-16"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 md:px-10 space-y-12 sm:space-y-16">
         {/* Header & Context Readout */}
@@ -49,7 +50,7 @@ export const Skills: React.FC = () => {
             type="button"
             onClick={() => setActiveGroupId('all')}
             className={cn(
-              'rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition',
+              'min-h-[36px] rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition',
               activeGroupId === 'all'
                 ? 'border-[#F5F5F5] bg-[#F5F5F5] text-[#050505] font-medium'
                 : 'border-white/15 bg-[#0A0A0A] text-[#929292] hover:border-[#8B5CF6]/60 hover:text-[#F5F5F5]'
@@ -63,7 +64,7 @@ export const Skills: React.FC = () => {
               type="button"
               onClick={() => setActiveGroupId(group.id)}
               className={cn(
-                'rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition',
+                'min-h-[36px] rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition',
                 activeGroupId === group.id
                   ? 'border-[#F5F5F5] bg-[#F5F5F5] text-[#050505] font-medium'
                   : 'border-white/15 bg-[#0A0A0A] text-[#929292] hover:border-[#8B5CF6]/60 hover:text-[#F5F5F5]'
@@ -111,7 +112,7 @@ export const Skills: React.FC = () => {
                       onBlur={() => setHoveredSkill(null)}
                       onClick={() => setHoveredSkill(item)}
                       className={cn(
-                        'rounded-lg border px-3 py-1.5 text-xs font-mono transition',
+                        'min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-mono transition',
                         isActive
                           ? 'border-[#8B5CF6] bg-[#8B5CF6]/15 text-[#F5F5F5]'
                           : 'border-white/10 bg-[#111111] text-[#F5F5F5]/85 hover:border-[#8B5CF6]/60 hover:text-[#A78BFA]'

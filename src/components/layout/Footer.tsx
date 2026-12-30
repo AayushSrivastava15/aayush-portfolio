@@ -61,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
 
         {/* Oversized Editorial Display Wordmark */}
         <div className="py-10 sm:py-14 select-none">
-          <h2 className="font-display font-extrabold uppercase text-[#F5F5F5] leading-[0.84] tracking-[-0.03em] text-[clamp(3.1rem,11.6vw,10.5rem)] text-center sm:text-left">
+          <h2 className="font-display font-extrabold uppercase text-[#F5F5F5] leading-[0.84] tracking-[-0.03em] text-[clamp(2.6rem,11vw,10.5rem)] text-center sm:text-left">
             <MaskedWordReveal text="Aayush" stagger={0.09} duration={0.85} />{' '}
             <span className="block sm:inline">
               <CRTGlitchText

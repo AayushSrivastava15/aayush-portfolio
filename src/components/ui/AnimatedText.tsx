@@ -297,9 +297,9 @@ export const RoleTicker: React.FC<RoleTickerProps> = ({
   }
 
   return (
-    <span className={cn('inline-flex items-center gap-2 font-mono text-xs sm:text-[13px]', className)}>
+    <span className={cn('inline-flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]', className)}>
       <span className="text-[#929292] select-none">&gt; ROLE //</span>
-      <span className="relative inline-block overflow-hidden align-bottom h-[1.35em] min-w-[210px] sm:min-w-[250px]">
+      <span className="relative inline-block overflow-hidden align-bottom h-[1.35em] min-w-[185px] sm:min-w-[240px]">
         <AnimatePresence mode="wait">
           <motion.span
             key={roles[index]}

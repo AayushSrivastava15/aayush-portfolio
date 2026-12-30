@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Printer, X } from 'lucide-react';
 import {
@@ -98,7 +99,7 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
     window.print();
   };
 
-  return (
+  const modalNode = (
     <AnimatePresence>
       {open && (
         <motion.div
@@ -108,7 +109,7 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+          className="fixed inset-0 z-[110] isolate flex items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="resume-modal-title"
@@ -278,6 +279,8 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
       )}
     </AnimatePresence>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : null;
 };
 
 export default ResumeSheetModal;
