@@ -663,8 +663,31 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
   const glitchBurstUntilRef = useRef(0);
   const pointerTargetRef = useRef({ x: 0, y: 0 });
   const cursorNdcTargetRef = useRef({ x: 0, y: 0 });
+  const cursorPxTargetRef = useRef({ x: 0, y: 0 });
   const isHoveringRef = useRef(false);
+  const isPointerDownRef = useRef(false);
+  const coreCursorRef = useRef<HTMLDivElement>(null);
+  const ringCursorRef = useRef<HTMLDivElement>(null);
+  const orbitArcRef = useRef<SVGSVGElement>(null);
+  const coordRef = useRef<HTMLSpanElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [useCustomCursor, setUseCustomCursor] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const fineMq = window.matchMedia('(pointer: fine)');
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      setUseCustomCursor(interactive && fineMq.matches && !reducedMq.matches);
+    };
+    update();
+    fineMq.addEventListener('change', update);
+    reducedMq.addEventListener('change', update);
+    return () => {
+      fineMq.removeEventListener('change', update);
+      reducedMq.removeEventListener('change', update);
+    };
+  }, [interactive]);
 
   useEffect(() => {
     stateRef.current = state;
@@ -696,37 +719,57 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     const handleWindowPointerLeave = () => {
       pointerTargetRef.current = { x: 0, y: 0 };
       isHoveringRef.current = false;
+      isPointerDownRef.current = false;
     };
 
-    const updateCursorNdc = (e: PointerEvent) => {
+    const handleWindowPointerUp = () => {
+      isPointerDownRef.current = false;
+    };
+
+    const updateCursor = (e: PointerEvent) => {
       if (!container) return;
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+      cursorPxTargetRef.current = { x: localX, y: localY };
       cursorNdcTargetRef.current = {
-        x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        y: 1 - ((e.clientY - rect.top) / rect.height) * 2,
+        x: (localX / rect.width) * 2 - 1,
+        y: 1 - (localY / rect.height) * 2,
       };
       isHoveringRef.current = true;
     };
 
+    const handleContainerDown = (e: PointerEvent) => {
+      updateCursor(e);
+      isPointerDownRef.current = true;
+      glitchBurstUntilRef.current = Math.max(
+        glitchBurstUntilRef.current,
+        performance.now() + 140
+      );
+    };
+
     const handleContainerLeave = () => {
       isHoveringRef.current = false;
+      isPointerDownRef.current = false;
     };
 
     window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+    window.addEventListener('pointerup', handleWindowPointerUp, { passive: true });
     document.addEventListener('mouseleave', handleWindowPointerLeave);
-    container?.addEventListener('pointerenter', updateCursorNdc, { passive: true });
-    container?.addEventListener('pointermove', updateCursorNdc, { passive: true });
+    container?.addEventListener('pointerenter', updateCursor, { passive: true });
+    container?.addEventListener('pointermove', updateCursor, { passive: true });
+    container?.addEventListener('pointerdown', handleContainerDown, { passive: true });
     container?.addEventListener('pointerleave', handleContainerLeave, { passive: true });
-    container?.addEventListener('pointerup', handleContainerLeave, { passive: true });
 
     return () => {
       window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('pointerup', handleWindowPointerUp);
       document.removeEventListener('mouseleave', handleWindowPointerLeave);
-      container?.removeEventListener('pointerenter', updateCursorNdc);
-      container?.removeEventListener('pointermove', updateCursorNdc);
+      container?.removeEventListener('pointerenter', updateCursor);
+      container?.removeEventListener('pointermove', updateCursor);
+      container?.removeEventListener('pointerdown', handleContainerDown);
       container?.removeEventListener('pointerleave', handleContainerLeave);
-      container?.removeEventListener('pointerup', handleContainerLeave);
     };
   }, [interactive]);
 
@@ -872,6 +915,12 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
     let glitchSeed = 0.1;
     let glitchPattern = 0;
     const cursorNdc = { x: 0, y: 0 };
+    const ringPx = { x: 0, y: 0 };
+    let ringInitialized = false;
+    let cursorOpacity = 0;
+    let ringScale = 0.65;
+    let ringAngle = 0;
+    let lastCoordText = '';
     let scatterStrength = 0;
     let rafId = 0;
     let isVisible = true;
@@ -939,15 +988,81 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
         glitchLevel = 0;
       }
 
-      // Smooth exponential damping for cursor atom-scatter and gentle spring return
+      // Smooth exponential damping for cursor atom-scatter, press shockwave & custom quantum reticle
       if (!singleFrame) {
         const cursorBlend = 1 - Math.exp(-dt * 15.0);
         cursorNdc.x = lerp(cursorNdc.x, cursorNdcTargetRef.current.x, cursorBlend);
         cursorNdc.y = lerp(cursorNdc.y, cursorNdcTargetRef.current.y, cursorBlend);
-        const scatterTarget = isHoveringRef.current ? 1.0 : 0.0;
-        const scatterRate = isHoveringRef.current ? 10.0 : 4.2;
+        const scatterTarget = isHoveringRef.current
+          ? isPointerDownRef.current
+            ? 1.55
+            : 1.0
+          : 0.0;
+        const scatterRate = isHoveringRef.current
+          ? isPointerDownRef.current
+            ? 16.0
+            : 10.0
+          : 4.2;
         scatterStrength = lerp(scatterStrength, scatterTarget, 1 - Math.exp(-dt * scatterRate));
         if (scatterStrength < 0.004 && !isHoveringRef.current) scatterStrength = 0;
+
+        // Zero-rerender dual-layer quantum reticle animation
+        const coreEl = coreCursorRef.current;
+        const ringEl = ringCursorRef.current;
+        const arcEl = orbitArcRef.current;
+        const coordEl = coordRef.current;
+
+        const targetPx = cursorPxTargetRef.current;
+        if (isHoveringRef.current && !ringInitialized) {
+          ringPx.x = targetPx.x;
+          ringPx.y = targetPx.y;
+          ringInitialized = true;
+        }
+        const prevRingX = ringPx.x;
+        const prevRingY = ringPx.y;
+        const ringFollow = 1 - Math.exp(-dt * 14.0);
+        ringPx.x = lerp(ringPx.x, targetPx.x, ringFollow);
+        ringPx.y = lerp(ringPx.y, targetPx.y, ringFollow);
+
+        const speed = Math.hypot(ringPx.x - prevRingX, ringPx.y - prevRingY) / Math.max(dt, 0.001);
+        const velBoost = Math.min(speed / 1200, 0.28);
+        const targetOpacity = isHoveringRef.current ? 1 : 0;
+        const targetScale = isHoveringRef.current
+          ? isPointerDownRef.current
+            ? 1.38
+            : 1.0 + velBoost
+          : 0.65;
+
+        cursorOpacity = lerp(cursorOpacity, targetOpacity, 1 - Math.exp(-dt * 14.0));
+        ringScale = lerp(ringScale, targetScale, 1 - Math.exp(-dt * 12.0));
+        ringAngle += dt * (isPointerDownRef.current ? 165 : 36 + velBoost * 160);
+
+        if (coreEl) {
+          coreEl.style.opacity = cursorOpacity.toFixed(3);
+          coreEl.style.transform = `translate3d(${targetPx.x}px, ${targetPx.y}px, 0) translate(-50%, -50%) scale(${
+            isPointerDownRef.current ? 0.65 : 1
+          })`;
+        }
+        if (ringEl) {
+          ringEl.style.opacity = cursorOpacity.toFixed(3);
+          ringEl.style.transform = `translate3d(${ringPx.x}px, ${ringPx.y}px, 0) translate(-50%, -50%) scale(${ringScale.toFixed(
+            3
+          )})`;
+        }
+        if (arcEl) {
+          arcEl.style.transform = `rotate(${ringAngle.toFixed(1)}deg)`;
+        }
+        if (coordEl && isHoveringRef.current) {
+          const cx = Math.round(((cursorNdcTargetRef.current.x + 1) * 0.5) * 99);
+          const cy = Math.round(((cursorNdcTargetRef.current.y + 1) * 0.5) * 99);
+          const nextText = isPointerDownRef.current
+            ? 'PULSE'
+            : `${String(cx).padStart(2, '0')}.${String(cy).padStart(2, '0')}`;
+          if (nextText !== lastCoordText) {
+            coordEl.textContent = nextText;
+            lastCoordText = nextText;
+          }
+        }
       } else {
         scatterStrength = 0;
       }
@@ -1048,7 +1163,8 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
       ref={containerRef}
       className={cn(
         'relative flex items-center justify-center w-full h-full select-none',
-        interactive ? 'pointer-events-auto cursor-crosshair' : 'pointer-events-none',
+        interactive ? 'pointer-events-auto' : 'pointer-events-none',
+        useCustomCursor && 'cursor-none',
         className
       )}
       aria-label={`Interactive particle agent visualization in ${state} state`}
@@ -1100,6 +1216,62 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
             'radial-gradient(ellipse 68% 68% at 50% 50%, black 42%, transparent 100%)',
         }}
       />
+
+      {/* Custom Magnetic Quantum Field Reticle (desktop fine pointer only, zero React rerenders) */}
+      {useCustomCursor && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+        >
+          {/* Outer smoothly-lagged orbital ring + ticks + micro coordinate readout */}
+          <div
+            ref={ringCursorRef}
+            className="absolute left-0 top-0 h-[66px] w-[66px] opacity-0 will-change-transform"
+          >
+            <div
+              className="absolute inset-0 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.06) 52%, rgba(5,5,5,0) 74%)',
+              }}
+            />
+            <div className="absolute inset-1 rounded-full border border-[#A78BFA]/45 shadow-[0_0_16px_rgba(139,92,246,0.35)]" />
+            <svg
+              ref={orbitArcRef}
+              viewBox="0 0 66 66"
+              className="absolute inset-0 h-full w-full will-change-transform"
+              fill="none"
+            >
+              <circle
+                cx="33"
+                cy="33"
+                r="31"
+                stroke="#F5F5F5"
+                strokeOpacity="0.45"
+                strokeWidth="1"
+                strokeDasharray="10 14 4 14"
+              />
+              {/* Precision cardinal ticks */}
+              <line x1="33" y1="0" x2="33" y2="5" stroke="#A78BFA" strokeWidth="1.2" />
+              <line x1="33" y1="61" x2="33" y2="66" stroke="#A78BFA" strokeWidth="1.2" />
+              <line x1="0" y1="33" x2="5" y2="33" stroke="#A78BFA" strokeWidth="1.2" />
+              <line x1="61" y1="33" x2="66" y2="33" stroke="#A78BFA" strokeWidth="1.2" />
+            </svg>
+            <span
+              ref={coordRef}
+              className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[8px] tracking-[0.18em] text-[#A78BFA]/90"
+            >
+              50.50
+            </span>
+          </div>
+
+          {/* Inner instant-tracking photon core */}
+          <div
+            ref={coreCursorRef}
+            className="absolute left-0 top-0 h-2 w-2 rounded-full bg-[#F5F5F5] opacity-0 shadow-[0_0_12px_rgba(139,92,246,0.95),0_0_4px_rgba(245,245,255,0.95)] will-change-transform"
+          />
+        </div>
+      )}
     </div>
   );
 };
