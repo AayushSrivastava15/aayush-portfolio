@@ -305,6 +305,13 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                   <FileText className="h-3.5 w-3.5" />
                   <span>Resume</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('#certificates')}
+                  className="inline-flex cursor-pointer items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
+                >
+                  <span>Certificates</span>
+                </button>
               </div>
               <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#929292]/80">
                 Arrows · Enter · Esc

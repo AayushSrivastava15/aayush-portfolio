@@ -30,9 +30,15 @@
 9. **MedVault** — Flutter, Dart, Riverpod, GoRouter, Spring Boot, JWT. Personal health record monorepo. Repo: https://github.com/AayushSrivastava15/Medvault
 10. **AI Notification Router** — Python, GPT-4o, Okapi BM25, Tesseract OCR, Whisper ASR. HackerRank Orchestrate (Aug 2026) solution. Repo: https://github.com/AayushSrivastava15/Message-Detection
 
-## Research & Certifications
+## Research & Certifications (10 Integrated Credentials)
 - **Research Paper (IETE ICCCIS-2025):** "AI-Powered Combat Robots: Autonomous Decision-Making and Adaptive Strategies in Battle"
-- **Amazon · Coursera:** Introduction to Software Development (https://coursera.org/verify/CF5XGXWAK0FB)
-- **HackerRank:** JavaScript (Intermediate) (https://www.hackerrank.com/certificates/60d55ec280f1)
-- **HackerRank:** Software Engineer Intern Assessment (https://certs.aayushsrivastava.workers.dev/)
-- **HackerRank Orchestrate (Aug 2026):** Multimodal AI Notification Router (https://github.com/AayushSrivastava15/Message-Detection)
+- **Amazon · Coursera:** Introduction to Software Development (CF5XGXWAK0FB — https://coursera.org/verify/CF5XGXWAK0FB)
+- **Udemy · Imran Teli:** Decoding DevOps — From Basics to Advanced Projects with AI (UC-c150168d-7473-4fa1-b0a5-d50d7bcc18b7 — https://ude.my/UC-c150168d-7473-4fa1-b0a5-d50d7bcc18b7)
+- **NIC, Govt. of India:** Project Training Internship — Pensioner Profile Management System (2025)
+- **Udemy · Hitesh Choudhary:** Complete Web Development Course (UC-6dba9c79-3408-4cbc-8a8d-1f32c956ff2e — https://ude.my/UC-6dba9c79-3408-4cbc-8a8d-1f32c956ff2e)
+- **HackerRank:** Software Engineer Intern Role Certification (050A5722FA8C)
+- **HackerRank:** JavaScript (Intermediate) (60D55EC280F1 — https://www.hackerrank.com/certificates/60d55ec280f1)
+- **HackerRank:** SQL (Basic) (F11AED33E63D)
+- **HackerRank:** Java (Basic) (F17F1FFAB7DD)
+- **Frontend Arena via Unstop:** Frontend Wars 2026: Build the Future (Qualifier Round)
+- **Standalone Certificate Portal:** https://certs.aayushsrivastava.workers.dev/ (Repo: https://github.com/AayushSrivastava15/aayush-certificate-showcase)

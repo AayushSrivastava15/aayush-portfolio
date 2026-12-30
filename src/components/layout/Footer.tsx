@@ -92,6 +92,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
               <FileText className="h-3.5 w-3.5" />
               Resume
             </button>
+            <a
+              href="#certificates"
+              className="inline-flex items-center gap-1 text-[#F5F5F5]/80 transition hover:text-[#A78BFA]"
+            >
+              Certificates
+            </a>
             {PROFILE.links.github && (
               <a
                 href={PROFILE.links.github}
