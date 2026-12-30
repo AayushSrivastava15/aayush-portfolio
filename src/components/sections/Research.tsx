@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Award,
   BookOpen,
+  ChevronDown,
   FileText,
   GraduationCap,
   ShieldCheck,
@@ -21,14 +22,23 @@ import {
 } from '@/data/certificates';
 import { cn } from '@/lib/utils';
 
+const INITIAL_VISIBLE_CERTS = 4;
+
 export const Research: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<CertificateCategory>('All');
+  const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [activeCertificate, setActiveCertificate] = useState<Certificate | null>(null);
 
   const visibleCertificates = useMemo(() => {
     if (selectedCategory === 'All') return CERTIFICATES;
     return CERTIFICATES.filter((c) => c.category === selectedCategory);
   }, [selectedCategory]);
+
+  const displayedCertificates = showAllCertificates
+    ? visibleCertificates
+    : visibleCertificates.slice(0, INITIAL_VISIBLE_CERTS);
+
+  const remainingCount = Math.max(0, visibleCertificates.length - displayedCertificates.length);
 
   return (
     <section
@@ -210,7 +220,10 @@ export const Research: React.FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    setShowAllCertificates(false);
+                  }}
                   className={cn(
                     'inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition',
                     isSelected
@@ -234,7 +247,7 @@ export const Research: React.FC = () => {
 
           {/* Responsive Certificate Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {visibleCertificates.map((cert, idx) => (
+            {displayedCertificates.map((cert, idx) => (
               <motion.article
                 key={cert.id}
                 layout
@@ -269,7 +282,7 @@ export const Research: React.FC = () => {
                       {cert.category}
                     </span>
                     {cert.featured && (
-                      <span className="rounded-full border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 backdrop-blur-md px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#F5F5F5]">
+                      <span className="rounded-full border border-[#8B5CF6]/60 bg-[#050505]/85 backdrop-blur-md px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#A78BFA]">
                         Featured
                       </span>
                     )}
@@ -332,6 +345,32 @@ export const Research: React.FC = () => {
               </motion.article>
             ))}
           </div>
+
+          {/* Show More / Show Less Toggle */}
+          {visibleCertificates.length > INITIAL_VISIBLE_CERTS && (
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#929292]">
+                Showing {displayedCertificates.length} of {visibleCertificates.length} verified credentials
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllCertificates((prev) => !prev)}
+                className="group inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-[#0A0A0A] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#111111] hover:text-[#A78BFA]"
+              >
+                <span>
+                  {showAllCertificates
+                    ? 'Show Less'
+                    : `Show More (+${remainingCount})`}
+                </span>
+                <ChevronDown
+                  className={cn(
+                    'h-4 w-4 text-[#A78BFA] transition-transform duration-300',
+                    showAllCertificates && 'rotate-180'
+                  )}
+                />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
