@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
-import { ParticleAgent, type ParticleAgentState } from '@/components/ui/particle-agent';
+import { type ParticleAgentState } from '@/components/ui/particle-agent';
+import { SandParticleSculpture } from '@/components/ui/SandParticleSculpture';
 import { HeroLightning } from '@/components/ui/HeroLightning';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import {
@@ -23,6 +24,8 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
   const [stormFlash, setStormFlash] = useState<'major' | 'minor' | null>(null);
   const [strikeKey, setStrikeKey] = useState(0);
   const flashTimerRef = useRef<number | null>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const activeAgentState = agentStateOverride ?? localState;
 
@@ -50,6 +53,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
 
   return (
     <section
+      ref={heroSectionRef}
       id="top"
       aria-label="Introduction"
       className="relative min-h-[100svh] flex items-center bg-[#09090D] pt-24 pb-10 sm:pt-28 sm:pb-16 overflow-x-clip"
@@ -66,6 +70,15 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
           background:
             'radial-gradient(ellipse 52% 68% at 22% 52%, rgba(9,9,13,0.72) 0%, rgba(9,9,13,0.24) 56%, rgba(9,9,13,0) 100%)',
         }}
+      />
+
+      {/* Full-bleed 3D Sand Particle Sculpture anchored behind Hero content (non-blocking) */}
+      <SandParticleSculpture
+        state={activeAgentState}
+        lightningStrikeKey={strikeKey}
+        stageRef={stageRef}
+        containerRef={heroSectionRef}
+        className="z-[3]"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 md:px-10">
@@ -264,22 +277,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             </motion.div>
           </div>
 
-          {/* Right Signature WebGL Particle Agent */}
+          {/* Right Visual Stage (aligned anchor for 3D Sand Particle Sculpture) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.95, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-center"
+            className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-center pointer-events-none"
           >
-            <div className="relative w-full h-[340px] sm:h-[520px] lg:h-[700px] xl:h-[780px] max-w-[780px] lg:-mr-4 xl:-mr-6">
-              <ParticleAgent
-                state={activeAgentState}
-                lightningStrikeKey={strikeKey}
-                className="w-full h-full"
-              />
-
+            <div
+              ref={stageRef}
+              className="relative w-full h-[340px] sm:h-[520px] lg:h-[700px] xl:h-[780px] max-w-[780px] lg:-mr-4 xl:-mr-6"
+            >
               {/* Quiet minimal caption underneath bust */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-[#101118]/90 backdrop-blur-sm px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-[#B8BCC8]">
+              <div className="pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-[#101118]/90 backdrop-blur-sm px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-[#B8BCC8]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6] animate-pulse" />
                 <span>Agent // {activeAgentState}</span>
               </div>

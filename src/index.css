@@ -45,6 +45,23 @@
   }
 }
 
+/* Minimal custom particle cursor active state (preserves I-beam inside inputs) */
+html.has-custom-cursor,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [role='button'],
+html.has-custom-cursor label,
+html.has-custom-cursor summary {
+  cursor: none;
+}
+
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select,
+html.has-custom-cursor [contenteditable='true'] {
+  cursor: text;
+}
+
 /* Custom slim obsidian scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

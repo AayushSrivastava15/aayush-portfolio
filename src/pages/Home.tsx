@@ -11,6 +11,7 @@ import { Research } from '@/components/sections/Research';
 import { Contact } from '@/components/sections/Contact';
 import { ProjectModal } from '@/components/ui/ProjectModal';
 import { ResumeSheetModal } from '@/components/ui/ResumeSheetModal';
+import { ParticleCursor } from '@/components/ui/ParticleCursor';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { NAV_ITEMS, PROFILE, type ProjectItem } from '@/data/portfolio';
 import type { ParticleAgentState } from '@/components/ui/particle-agent';
@@ -43,6 +44,7 @@ export const Home: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#09090D] text-[#E8EAF0]">
+      <ParticleCursor />
       <Navbar activeSection={activeSection} onOpenResume={handleOpenResume} />
 
       <main>
