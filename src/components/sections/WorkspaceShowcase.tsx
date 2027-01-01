@@ -260,11 +260,11 @@ const WORKSPACE_TABS: WorkspaceTab[] = [
 ];
 
 const toneClass: Record<string, string> = {
-  kw: 'text-[#A78BFA]',
-  str: 'text-[#D8B4FE]',
-  fn: 'text-[#F5F5F5]',
-  cm: 'text-[#929292]/75 italic',
-  ty: 'text-[#C4B5FD]',
+  kw: 'text-[#C4B5FD]',
+  str: 'text-[#E9D5FF]',
+  fn: 'text-[#E8EAF0]',
+  cm: 'text-[#989DAE] italic',
+  ty: 'text-[#DDD6FE]',
 };
 
 interface WorkspaceShowcaseProps {
@@ -288,31 +288,31 @@ export const WorkspaceShowcase: React.FC<WorkspaceShowcaseProps> = ({
   return (
     <section
       aria-label="Engineering workspace preview"
-      className="relative bg-[#050505] border-t border-white/5"
+      className="relative bg-[#09090D] border-t border-white/[0.12]"
     >
       <ContainerScroll
         titleComponent={
           <div className="space-y-3">
-            <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A78BFA]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C4B5FD]">
               <ScrambleLabel text="Inside The Engineering Workspace" durationMs={560} />
             </p>
-            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-tight text-[#F5F5F5] leading-[0.94]">
+            <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold uppercase tracking-tight text-[#E8EAF0] leading-[0.94]">
               <MaskedWordReveal text="Clean Systems. Real Architecture." stagger={0.055} />
             </h2>
-            <p className="text-sm sm:text-base text-[#929292] max-w-xl mx-auto">
+            <p className="text-sm sm:text-base text-[#B8BCC8] leading-[1.68] max-w-xl mx-auto">
               Scroll to flatten the viewport and switch between live representative modules from my AI, backend and multi-tenant SaaS builds.
             </p>
           </div>
         }
       >
-        <div className="flex flex-col bg-[#050505] text-[#F5F5F5]">
+        <div className="flex flex-col bg-[#09090D] text-[#E8EAF0]">
           {/* Browser / IDE Chrome Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0A0A0A] px-4 sm:px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.12] bg-[#101118] px-4 sm:px-5 py-3">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]/70" />
-              <span className="ml-3 hidden sm:inline font-mono text-[11px] text-[#929292]">
+              <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+              <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]/80" />
+              <span className="ml-3 hidden sm:inline font-mono text-[11px] text-[#989DAE]">
                 aayush-srivastava / workspace / {activeTab.filename}
               </span>
             </div>
@@ -329,11 +329,11 @@ export const WorkspaceShowcase: React.FC<WorkspaceShowcaseProps> = ({
                     className={cn(
                       'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[11px] font-mono transition whitespace-nowrap',
                       isActive
-                        ? 'border-[#8B5CF6]/60 bg-[#111111] text-[#F5F5F5]'
-                        : 'border-transparent bg-transparent text-[#929292] hover:border-white/10 hover:text-[#F5F5F5]'
+                        ? 'border-[#8B5CF6]/65 bg-[#171923] text-[#E8EAF0]'
+                        : 'border-transparent bg-transparent text-[#989DAE] hover:border-white/15 hover:text-[#E8EAF0]'
                     )}
                   >
-                    <Icon className={cn('h-3.5 w-3.5', isActive ? 'text-[#A78BFA]' : 'text-[#929292]')} />
+                    <Icon className={cn('h-3.5 w-3.5', isActive ? 'text-[#C4B5FD]' : 'text-[#989DAE]')} />
                     {tab.filename}
                   </button>
                 );
@@ -344,40 +344,40 @@ export const WorkspaceShowcase: React.FC<WorkspaceShowcaseProps> = ({
           {/* Workspace Body */}
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Sidebar Architecture Overview */}
-            <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#08080A] p-5 sm:p-6 flex flex-col justify-between gap-6">
+            <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.12] bg-[#0E0F16] p-5 sm:p-6 flex flex-col justify-between gap-6">
               <div className="space-y-4">
-                <span className="inline-block rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#A78BFA]">
+                <span className="inline-block rounded-full border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[#C4B5FD]">
                   {activeTab.badge}
                 </span>
-                <p className="text-sm text-[#F5F5F5]/85 leading-relaxed">{activeTab.subtitle}</p>
+                <p className="text-sm text-[#D8DCE8] leading-[1.65]">{activeTab.subtitle}</p>
 
                 {/* Flow Pipeline Steps */}
                 <div className="space-y-2 pt-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
                     Execution Pipeline
                   </p>
                   <div className="space-y-1.5">
                     {activeTab.pipeline.map((step, i) => (
                       <div
                         key={step}
-                        className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0E0E11] px-3 py-2 text-xs font-mono"
+                        className="flex items-center justify-between rounded-lg border border-white/[0.12] bg-[#171923] px-3 py-2 text-xs font-mono"
                       >
-                        <span className="text-[#F5F5F5]/90">{step}</span>
-                        <span className="text-[#A78BFA]">0{i + 1}</span>
+                        <span className="text-[#E8EAF0]">{step}</span>
+                        <span className="text-[#C4B5FD]">0{i + 1}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-white/10 font-mono text-[10px] uppercase tracking-[0.18em] text-[#929292]">
+              <div className="flex items-center justify-between pt-4 border-t border-white/[0.12] font-mono text-[11px] uppercase tracking-[0.16em] text-[#989DAE]">
                 <span>Illustrative Snippet</span>
-                <span className="text-[#A78BFA]">Active</span>
+                <span className="text-[#C4B5FD]">Active</span>
               </div>
             </aside>
 
             {/* Right Code Editor + Terminal */}
-            <div className="lg:col-span-8 flex flex-col justify-between bg-[#050505]">
+            <div className="lg:col-span-8 flex flex-col justify-between bg-[#09090D]">
               <motion.div
                 key={activeTab.id}
                 initial={{ opacity: 0, y: 6 }}
@@ -387,8 +387,8 @@ export const WorkspaceShowcase: React.FC<WorkspaceShowcaseProps> = ({
               >
                 {activeTab.codeLines.map((line) => (
                   <div key={line.num} className="flex gap-4 sm:gap-6 min-w-max">
-                    <span className="w-5 select-none text-right text-[#929292]/45">{line.num}</span>
-                    <span className="text-[#F5F5F5]/85 whitespace-pre">
+                    <span className="w-5 select-none text-right text-[#7E8496]">{line.num}</span>
+                    <span className="text-[#D8DCE8] whitespace-pre">
                       {line.tokens.map((tok, i) => (
                         <span key={i} className={tok.tone ? toneClass[tok.tone] : undefined}>
                           {tok.text}
@@ -400,14 +400,14 @@ export const WorkspaceShowcase: React.FC<WorkspaceShowcaseProps> = ({
               </motion.div>
 
               {/* Terminal Strip */}
-              <div className="border-t border-white/10 bg-[#0A0A0A] px-5 sm:px-6 py-4 space-y-1.5 font-mono text-[11px]">
-                <div className="flex items-center gap-2 text-[#929292] uppercase tracking-[0.18em] pb-1">
-                  <Terminal className="h-3.5 w-3.5 text-[#A78BFA]" />
+              <div className="border-t border-white/[0.12] bg-[#101118] px-5 sm:px-6 py-4 space-y-1.5 font-mono text-[11px]">
+                <div className="flex items-center gap-2 text-[#989DAE] uppercase tracking-[0.18em] pb-1">
+                  <Terminal className="h-3.5 w-3.5 text-[#C4B5FD]" />
                   <span>Pipeline Status</span>
                 </div>
                 {activeTab.terminalLines.map((line) => (
-                  <p key={line} className="text-[#F5F5F5]/75 leading-relaxed">
-                    <span className="text-[#8B5CF6] mr-2">&gt;</span>
+                  <p key={line} className="text-[#C8CDD9] leading-[1.65]">
+                    <span className="text-[#C4B5FD] mr-2">&gt;</span>
                     {line}
                   </p>
                 ))}

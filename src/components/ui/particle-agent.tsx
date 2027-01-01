@@ -447,11 +447,11 @@ const FRAGMENT_SHADER = `
     float core = smoothstep(0.5, 0.04, d);
     float alpha = pow(core, 1.85);
 
-    vec3 whiteCol = vec3(0.96, 0.96, 0.97);
+    vec3 whiteCol = vec3(0.91, 0.92, 0.95);
     vec3 violetCol = vec3(0.545, 0.361, 0.965);   // #8B5CF6
     vec3 lavenderCol = vec3(0.655, 0.545, 0.980); // #A78BFA
-    vec3 cyanCol = vec3(0.220, 0.741, 0.973);     // #38BDF8 CRT aberration accent
-    vec3 magentaCol = vec3(0.941, 0.671, 0.988);  // #F0ABFC high-voltage phosphor streak
+    vec3 cyanCol = vec3(0.58, 0.77, 0.99);        // soft blue CRT accent
+    vec3 magentaCol = vec3(0.84, 0.71, 0.99);     // soft lavender phosphor streak
     vec3 errorCol = vec3(0.96, 0.38, 0.52);
 
     float purpleMix = clamp(
@@ -1196,7 +1196,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
         className="absolute inset-0 rounded-full blur-3xl opacity-45 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 42%, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.06) 38%, rgba(5,5,5,0) 70%)',
+            'radial-gradient(circle at 50% 42%, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.06) 38%, rgba(9,9,13,0) 70%)',
         }}
       />
 
@@ -1209,16 +1209,16 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
         >
           <defs>
             <radialGradient id="paFallback" cx="50%" cy="38%" r="45%">
-              <stop offset="0%" stopColor="#F5F5F5" stopOpacity="0.9" />
+              <stop offset="0%" stopColor="#E8EAF0" stopOpacity="0.9" />
               <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.55" />
               <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <ellipse cx="160" cy="74" rx="82" ry="14" stroke="#A78BFA" strokeOpacity="0.5" strokeDasharray="3 6" />
+          <ellipse cx="160" cy="74" rx="82" ry="14" stroke="#C4B5FD" strokeOpacity="0.5" strokeDasharray="3 6" />
           <path
             d="M160 72c38 0 64 28 64 70 0 38-20 72-42 84v32c48 8 88 28 96 76H42c8-48 48-68 96-76v-32c-22-12-42-46-42-84 0-42 26-70 64-70Z"
             fill="url(#paFallback)"
-            stroke="#A78BFA"
+            stroke="#C4B5FD"
             strokeOpacity="0.45"
             strokeWidth="1.2"
           />
@@ -1253,10 +1253,10 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
               className="absolute inset-0 rounded-full"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.06) 52%, rgba(5,5,5,0) 74%)',
+                  'radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.06) 52%, rgba(9,9,13,0) 74%)',
               }}
             />
-            <div className="absolute inset-1 rounded-full border border-[#A78BFA]/45 shadow-[0_0_16px_rgba(139,92,246,0.35)]" />
+            <div className="absolute inset-1 rounded-full border border-[#C4B5FD]/45 shadow-[0_0_16px_rgba(139,92,246,0.35)]" />
             <svg
               ref={orbitArcRef}
               viewBox="0 0 66 66"
@@ -1267,20 +1267,20 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
                 cx="33"
                 cy="33"
                 r="31"
-                stroke="#F5F5F5"
+                stroke="#E8EAF0"
                 strokeOpacity="0.45"
                 strokeWidth="1"
                 strokeDasharray="10 14 4 14"
               />
               {/* Precision cardinal ticks */}
-              <line x1="33" y1="0" x2="33" y2="5" stroke="#A78BFA" strokeWidth="1.2" />
-              <line x1="33" y1="61" x2="33" y2="66" stroke="#A78BFA" strokeWidth="1.2" />
-              <line x1="0" y1="33" x2="5" y2="33" stroke="#A78BFA" strokeWidth="1.2" />
-              <line x1="61" y1="33" x2="66" y2="33" stroke="#A78BFA" strokeWidth="1.2" />
+              <line x1="33" y1="0" x2="33" y2="5" stroke="#C4B5FD" strokeWidth="1.2" />
+              <line x1="33" y1="61" x2="33" y2="66" stroke="#C4B5FD" strokeWidth="1.2" />
+              <line x1="0" y1="33" x2="5" y2="33" stroke="#C4B5FD" strokeWidth="1.2" />
+              <line x1="61" y1="33" x2="66" y2="33" stroke="#C4B5FD" strokeWidth="1.2" />
             </svg>
             <span
               ref={coordRef}
-              className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[8px] tracking-[0.18em] text-[#A78BFA]/90"
+              className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[9px] tracking-[0.18em] text-[#C4B5FD]/95"
             >
               50.50
             </span>
@@ -1289,7 +1289,7 @@ export const ParticleAgent: React.FC<ParticleAgentProps> = ({
           {/* Inner instant-tracking photon core */}
           <div
             ref={coreCursorRef}
-            className="absolute left-0 top-0 h-2 w-2 rounded-full bg-[#F5F5F5] opacity-0 shadow-[0_0_12px_rgba(139,92,246,0.95),0_0_4px_rgba(245,245,255,0.95)] will-change-transform"
+            className="absolute left-0 top-0 h-2 w-2 rounded-full bg-[#E8EAF0] opacity-0 shadow-[0_0_12px_rgba(139,92,246,0.85),0_0_4px_rgba(232,234,240,0.85)] will-change-transform"
           />
         </div>
       )}

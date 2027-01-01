@@ -155,9 +155,9 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
 
     const bolts: BoltInstance[] = [];
     const now0 = performance.now();
-    // Introductory major strike ~650ms after mount so visitors feel the storm immediately
-    let nextMajorAt = now0 + 650;
-    let nextMinorAt = now0 + 1850;
+    // Introductory major strike ~1100ms after mount for a calm cinematic entrance
+    let nextMajorAt = now0 + 1100;
+    let nextMinorAt = now0 + 2600;
     let lastDrawAt = 0;
     let canvasDirty = false;
     let rafId = 0;
@@ -176,17 +176,17 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         cssH * 0.28,
         bloomRadius
       );
-      const skyStrength = (bolt.strength === 'major' ? 0.24 : 0.13) * alpha;
+      const skyStrength = (bolt.strength === 'major' ? 0.15 : 0.08) * alpha;
       skyGrad.addColorStop(0, `rgba(196, 181, 253, ${skyStrength})`);
       skyGrad.addColorStop(0.35, `rgba(139, 92, 246, ${skyStrength * 0.72})`);
       skyGrad.addColorStop(0.7, `rgba(76, 29, 149, ${skyStrength * 0.25})`);
-      skyGrad.addColorStop(1, 'rgba(5, 5, 5, 0)');
+      skyGrad.addColorStop(1, 'rgba(9, 9, 13, 0)');
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, cssW, cssH);
 
       // Subtle atmospheric global sheen during major peak
       if (bolt.strength === 'major' && alpha > 0.35) {
-        ctx.fillStyle = `rgba(139, 92, 246, ${(alpha - 0.35) * 0.07})`;
+        ctx.fillStyle = `rgba(139, 92, 246, ${(alpha - 0.35) * 0.032})`;
         ctx.fillRect(0, 0, cssW, cssH);
       }
 
@@ -221,7 +221,7 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         ctx.beginPath();
         ctx.moveTo(s.x1, s.y1);
         ctx.lineTo(s.x2, s.y2);
-        ctx.strokeStyle = `rgba(245, 245, 255, ${alpha * (s.depth < 3 ? 0.96 : 0.68)})`;
+        ctx.strokeStyle = `rgba(232, 234, 240, ${alpha * (s.depth < 3 ? 0.78 : 0.54)})`;
         ctx.lineWidth = Math.max(s.width * 0.88, 0.55);
         ctx.stroke();
       }
@@ -233,18 +233,18 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         return;
       }
 
-      // Trigger major strikes organically every 2.0–4.4s
+      // Trigger major strikes organically every 4.5–8.0s
       if (cssW > 0 && cssH > 0 && ts >= nextMajorAt) {
         bolts.push(createBolt(cssW, cssH, ts, 'major', maxBoltDepth));
         onStrikeRef.current?.('major');
-        nextMajorAt = ts + 2000 + Math.random() * 2400;
+        nextMajorAt = ts + 4500 + Math.random() * 3500;
       }
 
       // Trigger minor distant sheet forks between major strikes (skipped on low-spec/low-network)
       if (enableMinorBolts && cssW > 0 && cssH > 0 && ts >= nextMinorAt) {
         bolts.push(createBolt(cssW, cssH, ts, 'minor', maxBoltDepth));
         onStrikeRef.current?.('minor');
-        nextMinorAt = ts + 1600 + Math.random() * 2200;
+        nextMinorAt = ts + 3800 + Math.random() * 2800;
       }
 
       // Skip canvas redraws completely while idle (ambient glow runs on GPU via CSS)
@@ -314,7 +314,7 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 68% 48% at 72% 14%, rgba(139,92,246,0.16) 0%, rgba(76,29,149,0.06) 44%, rgba(5,5,5,0) 76%)',
+            'radial-gradient(ellipse 68% 48% at 72% 14%, rgba(139,92,246,0.16) 0%, rgba(76,29,149,0.06) 44%, rgba(9,9,13,0) 76%)',
         }}
       />
       {/* Compositor-only breathing intra-cloud glow moved off the 2D canvas loop */}
@@ -322,12 +322,12 @@ export const HeroLightning: React.FC<HeroLightningProps> = ({ onStrike, classNam
         className="storm-ambient-glow absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 55% 46% at 70% 18%, rgba(139,92,246,0.12) 0%, rgba(76,29,149,0.045) 52%, rgba(5,5,5,0) 80%)',
+            'radial-gradient(ellipse 55% 46% at 70% 18%, rgba(139,92,246,0.12) 0%, rgba(76,29,149,0.045) 52%, rgba(9,9,13,0) 80%)',
         }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
       {/* Soft obsidian edge fade into next section */}
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090D] via-[#09090D]/70 to-transparent" />
     </div>
   );
 };

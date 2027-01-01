@@ -120,15 +120,15 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#0A0A0A] text-[#F5F5F5] shadow-[0_40px_120px_rgba(0,0,0,0.95)]"
+            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-[#101118] text-[#E8EAF0] shadow-[0_40px_120px_rgba(0,0,0,0.9)]"
           >
             {/* Action Toolbar */}
-            <div className="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-[#0A0A0A]/95 backdrop-blur-md border-b border-white/10">
+            <div className="no-print sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-[#101118]/95 backdrop-blur-md border-b border-white/[0.12]">
               <div>
-                <h3 id="resume-modal-title" className="text-sm font-mono uppercase tracking-[0.18em] text-[#A78BFA]">
+                <h3 id="resume-modal-title" className="text-sm font-mono uppercase tracking-[0.18em] text-[#C4B5FD]">
                   Curriculum Vitae · Print Ready
                 </h3>
-                <p className="text-xs text-[#929292] mt-0.5">
+                <p className="text-xs text-[#989DAE] mt-0.5">
                   Save directly as PDF via browser print dialog or export plain text.
                 </p>
               </div>
@@ -136,7 +136,7 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#F5F5F5] px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#050505] font-medium transition hover:bg-[#A78BFA]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#E8EAF0] px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#09090D] font-medium transition hover:bg-[#C4B5FD]"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print / Save PDF
@@ -144,7 +144,7 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
                 <button
                   type="button"
                   onClick={handleDownloadTxt}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#F5F5F5] transition hover:border-[#8B5CF6]/70"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#171923] px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#E8EAF0] transition hover:border-[#8B5CF6]/70"
                 >
                   <Download className="w-3.5 h-3.5" />
                   .TXT
@@ -153,7 +153,7 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
                   type="button"
                   onClick={onClose}
                   aria-label="Close resume preview"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 bg-[#111111] text-[#F5F5F5] transition hover:border-[#8B5CF6]/70 hover:text-[#A78BFA]"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 bg-[#171923] text-[#E8EAF0] transition hover:border-[#8B5CF6]/70 hover:text-[#C4B5FD]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -163,20 +163,20 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
             {/* Print-optimized Sheet */}
             <div
               id="resume-print-sheet"
-              className="p-6 sm:p-10 space-y-6 bg-[#0F0F12] text-[#F5F5F5] print:bg-white print:text-black"
+              className="p-6 sm:p-10 space-y-6 bg-[#171923] text-[#E8EAF0] print:bg-white print:text-black"
             >
               <header className="border-b border-white/15 pb-5 print:border-black/20">
                 <h2 className="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight">
                   {PROFILE.name}
                 </h2>
-                <p className="text-sm text-[#A78BFA] print:text-black/80 mt-1">{PROFILE.roleLine}</p>
-                <p className="text-xs font-mono text-[#929292] print:text-black/70 mt-2">
+                <p className="text-sm text-[#C4B5FD] print:text-black/80 mt-1">{PROFILE.roleLine}</p>
+                <p className="text-xs font-mono text-[#989DAE] print:text-black/70 mt-2">
                   {PROFILE.email} · {PROFILE.location}
                 </p>
               </header>
 
               <section className="space-y-2">
-                <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#A78BFA] print:text-black">
+                <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#C4B5FD] print:text-black">
                   Experience
                 </h4>
                 <div className="space-y-4">
@@ -184,13 +184,13 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
                     <div key={exp.id} className="space-y-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <p className="font-semibold text-sm">
-                          {exp.role} · <span className="font-normal text-[#F5F5F5]/80 print:text-black/80">{exp.company}</span>
+                          {exp.role} · <span className="font-normal text-[#D1D5E2] print:text-black/80">{exp.company}</span>
                         </p>
-                        <span className="text-xs font-mono text-[#929292] print:text-black/70">
+                        <span className="text-xs font-mono text-[#989DAE] print:text-black/70">
                           {exp.period}
                         </span>
                       </div>
-                      <ul className="list-disc pl-5 space-y-1 text-xs text-[#F5F5F5]/80 print:text-black/80 leading-relaxed">
+                      <ul className="list-disc pl-5 space-y-1 text-xs text-[#B8BCC8] print:text-black/80 leading-[1.6]">
                         {exp.achievements.map((item) => (
                           <li key={item}>{item}</li>
                         ))}
@@ -201,7 +201,7 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
               </section>
 
               <section className="space-y-2">
-                <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#A78BFA] print:text-black">
+                <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#C4B5FD] print:text-black">
                   Selected Projects
                 </h4>
                 <div className="space-y-3">
@@ -209,11 +209,11 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
                     <div key={proj.id}>
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <p className="font-semibold text-sm">{proj.title}</p>
-                        <span className="text-[11px] font-mono text-[#929292] print:text-black/70">
+                        <span className="text-[11px] font-mono text-[#989DAE] print:text-black/70">
                           {proj.stack.join(' · ')}
                         </span>
                       </div>
-                      <p className="text-xs text-[#F5F5F5]/80 print:text-black/80 mt-0.5 leading-relaxed">
+                      <p className="text-xs text-[#B8BCC8] print:text-black/80 mt-0.5 leading-[1.6]">
                         {proj.tagline}
                       </p>
                     </div>
@@ -223,14 +223,14 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
                 <section className="space-y-2">
-                  <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#A78BFA] print:text-black">
+                  <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#C4B5FD] print:text-black">
                     Education
                   </h4>
                   <div className="space-y-2 text-xs">
                     {EDUCATION.map((ed) => (
                       <div key={ed.degree}>
                         <p className="font-semibold">{ed.degree}</p>
-                        <p className="text-[#929292] print:text-black/70">
+                        <p className="text-[#989DAE] print:text-black/70">
                           {ed.institution} · {ed.period} · {ed.scoreLabel} {ed.scoreValue}
                         </p>
                       </div>
@@ -239,15 +239,15 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
                 </section>
 
                 <section className="space-y-2">
-                  <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#A78BFA] print:text-black">
+                  <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#C4B5FD] print:text-black">
                     Research &amp; Certifications
                   </h4>
                   <div className="space-y-2 text-xs">
                     <div>
                       <p className="font-semibold">{RESEARCH.title}</p>
-                      <p className="text-[#929292] print:text-black/70">{RESEARCH.venue}</p>
+                      <p className="text-[#989DAE] print:text-black/70">{RESEARCH.venue}</p>
                     </div>
-                    <ul className="list-disc pl-4 space-y-0.5 text-[#F5F5F5]/80 print:text-black/80">
+                    <ul className="list-disc pl-4 space-y-0.5 text-[#D1D5E2] print:text-black/80">
                       {CERTIFICATIONS.map((c) => (
                         <li key={c.title}>
                           {c.title} — {c.issuer}
@@ -259,13 +259,13 @@ export const ResumeSheetModal: React.FC<ResumeSheetModalProps> = ({ open, onClos
               </div>
 
               <section className="space-y-2 pt-1">
-                <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#A78BFA] print:text-black">
+                <h4 className="text-xs font-mono uppercase tracking-[0.2em] text-[#C4B5FD] print:text-black">
                   Technical Skills
                 </h4>
-                <div className="space-y-1 text-xs text-[#F5F5F5]/85 print:text-black/80 leading-relaxed">
+                <div className="space-y-1 text-xs text-[#D1D5E2] print:text-black/80 leading-[1.6]">
                   {SKILL_GROUPS.map((group) => (
                     <p key={group.id}>
-                      <span className="font-semibold text-[#F5F5F5] print:text-black">
+                      <span className="font-semibold text-[#E8EAF0] print:text-black">
                         {group.shortLabel}:
                       </span>{' '}
                       {group.items.map((item) => item.name).join(', ')}

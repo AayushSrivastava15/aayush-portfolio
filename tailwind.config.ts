@@ -6,14 +6,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        obsidian: '#050505',
-        surface: '#0A0A0A',
-        elevated: '#111111',
+        obsidian: '#09090D',
+        surface: '#101118',
+        elevated: '#171923',
         accent: '#8B5CF6',
-        'accent-soft': '#A78BFA',
-        ink: '#F5F5F5',
-        muted: '#929292',
-        hairline: 'rgba(255, 255, 255, 0.10)',
+        'accent-soft': '#C4B5FD',
+        ink: '#E8EAF0',
+        body: '#B8BCC8',
+        muted: '#989DAE',
+        hairline: 'rgba(255, 255, 255, 0.12)',
       },
       fontFamily: {
         display: ['"Barlow Condensed"', 'sans-serif'],
@@ -21,7 +22,7 @@ const config: Config = {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       borderColor: {
-        hairline: 'rgba(255, 255, 255, 0.10)',
+        hairline: 'rgba(255, 255, 255, 0.12)',
       },
       letterSpacing: {
         editorial: '0.18em',

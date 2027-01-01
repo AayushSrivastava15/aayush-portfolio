@@ -290,7 +290,7 @@ export const RoleTicker: React.FC<RoleTickerProps> = ({
 
   if (prefersReduced) {
     return (
-      <span className={cn('font-mono text-xs sm:text-[13px] text-[#A78BFA]', className)}>
+      <span className={cn('font-mono text-xs sm:text-[13px] text-[#C4B5FD]', className)}>
         {roles.join(' · ')}
       </span>
     );
@@ -298,7 +298,7 @@ export const RoleTicker: React.FC<RoleTickerProps> = ({
 
   return (
     <span className={cn('inline-flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]', className)}>
-      <span className="text-[#929292] select-none">&gt; ROLE //</span>
+      <span className="text-[#989DAE] select-none">&gt; ROLE //</span>
       <span className="relative inline-block overflow-hidden align-bottom h-[1.35em] min-w-[185px] sm:min-w-[240px]">
         <AnimatePresence mode="wait">
           <motion.span
@@ -307,7 +307,7 @@ export const RoleTicker: React.FC<RoleTickerProps> = ({
             animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
             exit={{ y: '-100%', opacity: 0, filter: 'blur(4px)' }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute left-0 top-0 whitespace-nowrap text-[#A78BFA]"
+            className="absolute left-0 top-0 whitespace-nowrap text-[#C4B5FD]"
           >
             {roles[index]}
           </motion.span>

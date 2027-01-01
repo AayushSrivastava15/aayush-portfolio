@@ -52,19 +52,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
     <section
       id="top"
       aria-label="Introduction"
-      className="relative min-h-[100svh] flex items-center bg-[#050505] pt-24 pb-10 sm:pt-28 sm:pb-16 overflow-x-clip"
+      className="relative min-h-[100svh] flex items-center bg-[#09090D] pt-24 pb-10 sm:pt-28 sm:pb-16 overflow-x-clip"
     >
       {/* Procedural Weather Lightning Storm Background */}
       <HeroLightning onStrike={handleLightningStrike} className="z-0" />
 
       {/* Subtle architectural dots + dark readability veil behind left typography */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] obsidian-grain opacity-30" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] obsidian-grain opacity-20" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2]"
         style={{
           background:
-            'radial-gradient(ellipse 52% 68% at 22% 52%, rgba(5,5,5,0.68) 0%, rgba(5,5,5,0.22) 56%, rgba(5,5,5,0) 100%)',
+            'radial-gradient(ellipse 52% 68% at 22% 52%, rgba(9,9,13,0.72) 0%, rgba(9,9,13,0.24) 56%, rgba(9,9,13,0) 100%)',
         }}
       />
 
@@ -78,10 +78,10 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className={cn(
-                'inline-flex items-center gap-2.5 rounded-full border bg-[#0A0A0A]/85 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#929292] transition-all duration-200',
+                'inline-flex items-center gap-2.5 rounded-full border bg-[#101118]/90 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#B8BCC8] transition-all duration-200',
                 stormFlash === 'major'
-                  ? 'border-[#A78BFA]/70 text-[#F5F5F5] shadow-[0_0_20px_rgba(139,92,246,0.35)]'
-                  : 'border-white/10'
+                  ? 'border-[#C4B5FD]/60 text-[#E8EAF0] shadow-[0_0_16px_rgba(139,92,246,0.25)]'
+                  : 'border-white/15'
               )}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
@@ -95,7 +95,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-2.5"
             >
-              <p className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[0.14em] text-[#F5F5F5]">
+              <p className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-[0.14em] text-[#E8EAF0]">
                 <CRTGlitchText text={PROFILE.name.toUpperCase()} pattern="scan" />
               </p>
               <div>
@@ -112,7 +112,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             {/* Main Oversized 3-Line Editorial Headline (lit dynamically by weather lightning) */}
             <h1
               className={cn(
-                'lightning-headline-base font-display font-bold uppercase text-[#F5F5F5] text-[clamp(2.35rem,9vw,5.1rem)] sm:text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]',
+                'lightning-headline-base font-display font-bold uppercase text-[#E8EAF0] text-[clamp(2.35rem,9vw,5.1rem)] sm:text-[clamp(2.85rem,5.4vw,5.1rem)] leading-[0.92] tracking-[-0.02em]',
                 stormFlash === 'major' && 'lightning-lit-headline',
                 stormFlash === 'minor' && 'lightning-lit-headline-minor'
               )}
@@ -157,7 +157,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
             </h1>
 
             {/* Supporting Introduction */}
-            <p className="text-base sm:text-lg text-[#929292] leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-[#B8BCC8] leading-[1.68] max-w-xl">
               <BlurWordReveal text={PROFILE.intro} trigger="mount" delay={0.35} stagger={0.022} />
             </p>
 
@@ -175,7 +175,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
                   onMouseLeave={() => setLocalState('idle')}
                   onFocus={() => setLocalState('research')}
                   onBlur={() => setLocalState('idle')}
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#F5F5F5] px-6 py-3 text-xs sm:text-sm font-medium text-[#050505] transition hover:bg-[#A78BFA]"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#E8EAF0] px-6 py-3 text-xs sm:text-sm font-medium text-[#09090D] transition hover:bg-[#C4B5FD]"
                 >
                   <span>View My Work</span>
                   <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -188,9 +188,9 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
                   onClick={onOpenResume}
                   onMouseEnter={() => setLocalState('reading')}
                   onMouseLeave={() => setLocalState('idle')}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A0A0A] px-5 py-3 text-xs sm:text-sm font-medium text-[#F5F5F5] transition hover:border-[#8B5CF6]/70 hover:bg-[#111111]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#101118] px-5 py-3 text-xs sm:text-sm font-medium text-[#E8EAF0] transition hover:border-[#8B5CF6]/70 hover:bg-[#171923]"
                 >
-                  <FileText className="h-4 w-4 text-[#A78BFA]" />
+                  <FileText className="h-4 w-4 text-[#C4B5FD]" />
                   <span>Download Resume</span>
                 </button>
               </MagneticButton>
@@ -200,7 +200,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
                 aria-label="Send email to Aayush Srivastava"
                 onMouseEnter={() => setLocalState('listening')}
                 onMouseLeave={() => setLocalState('idle')}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#0A0A0A] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#101118] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:text-[#C4B5FD]"
               >
                 <Mail className="h-4 w-4" />
               </a>
@@ -211,7 +211,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub profile"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#0A0A0A] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#101118] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:text-[#C4B5FD]"
                 >
                   <Github className="h-4 w-4" />
                 </a>
@@ -223,7 +223,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn profile"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#0A0A0A] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:text-[#A78BFA]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#101118] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:text-[#C4B5FD]"
                 >
                   <Linkedin className="h-4 w-4" />
                 </a>
@@ -235,30 +235,30 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.42 }}
-              className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-xl"
+              className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-6 border-t border-white/[0.12] max-w-xl"
             >
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
                   Focus
                 </p>
-                <p className="text-sm text-[#F5F5F5] mt-1">Backend · Full-Stack · RAG</p>
+                <p className="text-sm text-[#E8EAF0] mt-1">Backend · Full-Stack · RAG</p>
               </div>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
                   Education
                 </p>
-                <p className="text-sm text-[#F5F5F5] mt-1">B.Tech CSE · Amity (2027)</p>
+                <p className="text-sm text-[#E8EAF0] mt-1">B.Tech CSE · Amity (2027)</p>
               </div>
               <div className="col-span-2 sm:col-span-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
                   Prior Experience
                 </p>
                 <a
                   href="#experience"
-                  className="inline-flex items-center gap-1 text-sm text-[#F5F5F5] mt-1 transition hover:text-[#A78BFA]"
+                  className="inline-flex items-center gap-1 text-sm text-[#E8EAF0] mt-1 transition hover:text-[#C4B5FD]"
                 >
                   NIC, Gov. of India
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#A78BFA]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#C4B5FD]" />
                 </a>
               </div>
             </motion.div>
@@ -279,7 +279,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
               />
 
               {/* Quiet minimal caption underneath bust */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-white/10 bg-[#0A0A0A]/85 backdrop-blur-sm px-3.5 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-[#929292]">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-[#101118]/90 backdrop-blur-sm px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.18em] text-[#B8BCC8]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6] animate-pulse" />
                 <span>Agent // {activeAgentState}</span>
               </div>

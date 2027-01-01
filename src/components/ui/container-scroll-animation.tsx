@@ -121,11 +121,11 @@ export const Card: React.FC<CardProps> = ({
           '0 0 0 1px rgba(255,255,255,0.08), 0 28px 90px rgba(0,0,0,0.92), 0 0 80px rgba(139,92,246,0.10)',
       }}
       className={cn(
-        'mx-auto w-full border border-white/15 p-2 sm:p-3 md:p-4 bg-[#0A0A0A] rounded-[20px] sm:rounded-[26px] md:rounded-[30px] will-change-transform',
+        'mx-auto w-full border border-white/15 p-2 sm:p-3 md:p-4 bg-[#101118] rounded-[20px] sm:rounded-[26px] md:rounded-[30px] will-change-transform',
         className
       )}
     >
-      <div className="h-full w-full overflow-hidden rounded-[14px] sm:rounded-[18px] md:rounded-[22px] bg-[#050505] border border-white/10">
+      <div className="h-full w-full overflow-hidden rounded-[14px] sm:rounded-[18px] md:rounded-[22px] bg-[#09090D] border border-white/[0.12]">
         {children}
       </div>
     </motion.div>

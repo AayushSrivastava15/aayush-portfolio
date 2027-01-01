@@ -164,7 +164,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
     <section
       id="contact"
       aria-label="Contact"
-      className="relative bg-[#050505] border-t border-white/10 py-20 sm:py-28 md:py-32 scroll-mt-16 overflow-hidden"
+      className="relative bg-[#09090D] border-t border-white/[0.12] py-20 sm:py-28 md:py-32 scroll-mt-16 overflow-hidden"
     >
       {/* Restrained Violet Glow */}
       <div
@@ -172,7 +172,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
         className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 h-[480px] w-[480px] rounded-full blur-3xl opacity-25"
         style={{
           background:
-            'radial-gradient(circle, rgba(139,92,246,0.32) 0%, rgba(139,92,246,0.04) 55%, rgba(5,5,5,0) 75%)',
+            'radial-gradient(circle, rgba(139,92,246,0.28) 0%, rgba(139,92,246,0.04) 55%, rgba(9,9,13,0) 75%)',
         }}
       />
 
@@ -180,10 +180,10 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Closing Editorial Statement */}
           <div className="lg:col-span-7 space-y-8">
-            <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#A78BFA]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C4B5FD]">
               <ScrambleLabel text="06 / Contact" durationMs={460} />
             </p>
-            <h2 className="font-display font-bold uppercase text-[#F5F5F5] text-[clamp(3.1rem,7.2vw,6.2rem)] leading-[0.89] tracking-[-0.02em]">
+            <h2 className="font-display font-bold uppercase text-[#E8EAF0] text-[clamp(3.1rem,7.2vw,6.2rem)] leading-[0.89] tracking-[-0.02em]">
               <span className="block">
                 <MaskedWordReveal text="Have an idea" stagger={0.06} />
               </span>
@@ -196,7 +196,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                 <span className="terminal-cursor" aria-hidden="true" />
               </span>
             </h2>
-            <p className="text-base sm:text-lg text-[#929292] leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-[#B8BCC8] leading-[1.68] max-w-xl">
               <BlurWordReveal
                 text="I'm always interested in engineering challenges, innovative products and opportunities to build meaningful software."
                 stagger={0.024}
@@ -206,13 +206,13 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
 
             {/* Primary Email & Quick Copy */}
             <address className="not-italic space-y-3 pt-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
                 Direct Email
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="text-base sm:text-2xl font-medium text-[#F5F5F5] underline decoration-white/25 underline-offset-8 transition hover:text-[#A78BFA] hover:decoration-[#8B5CF6] break-words"
+                  className="text-base sm:text-2xl font-medium text-[#E8EAF0] underline decoration-white/30 underline-offset-8 transition hover:text-[#C4B5FD] hover:decoration-[#8B5CF6] break-words"
                 >
                   {PROFILE.email}
                 </a>
@@ -220,16 +220,16 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#F5F5F5] transition hover:border-[#8B5CF6]/70"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/15 bg-[#101118] px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#E8EAF0] transition hover:border-[#8B5CF6]/70"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[#A78BFA]" />
+                      <Check className="h-3.5 w-3.5 text-[#C4B5FD]" />
                       Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3.5 w-3.5 text-[#929292]" />
+                      <Copy className="h-3.5 w-3.5 text-[#989DAE]" />
                       Copy
                     </>
                   )}
@@ -243,9 +243,9 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                 <button
                   type="button"
                   onClick={onOpenResume}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A0A0A] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.18em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#111111]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#101118] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.18em] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:bg-[#171923]"
                 >
-                  <FileText className="h-3.5 w-3.5 text-[#A78BFA]" />
+                  <FileText className="h-3.5 w-3.5 text-[#C4B5FD]" />
                   <span>Download Resume</span>
                 </button>
               </MagneticButton>
@@ -255,7 +255,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   href={PROFILE.links.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A0A0A] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.18em] text-[#F5F5F5] transition hover:border-[#8B5CF6]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#101118] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.18em] text-[#E8EAF0] transition hover:border-[#8B5CF6]"
                 >
                   <Github className="h-3.5 w-3.5" />
                   <span>GitHub</span>
@@ -268,7 +268,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   href={PROFILE.links.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A0A0A] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.18em] text-[#F5F5F5] transition hover:border-[#8B5CF6]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#101118] px-5 py-2.5 text-xs font-mono uppercase tracking-[0.18em] text-[#E8EAF0] transition hover:border-[#8B5CF6]"
                 >
                   <Linkedin className="h-3.5 w-3.5" />
                   <span>LinkedIn</span>
@@ -287,14 +287,14 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0A0A0A] p-6 sm:p-8 space-y-5"
+            className="lg:col-span-5 rounded-2xl border border-white/15 bg-[#101118] p-6 sm:p-8 space-y-5"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-              <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-[#F5F5F5]">
-                <Mail className="h-4 w-4 text-[#A78BFA]" />
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.12] pb-4">
+              <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.2em] text-[#E8EAF0]">
+                <Mail className="h-4 w-4 text-[#C4B5FD]" />
                 <span>Send a Message</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#929292]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#989DAE]">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     webhookConfigured ? 'bg-[#8B5CF6] animate-pulse' : 'bg-white/30'
@@ -319,9 +319,9 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-name"
-                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#929292]"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#B8BCC8]"
               >
-                Your Name <span className="text-[#A78BFA]">*</span>
+                Your Name <span className="text-[#C4B5FD]">*</span>
               </label>
               <input
                 id="contact-name"
@@ -334,16 +334,16 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   if (status !== 'idle') setStatus('idle');
                 }}
                 placeholder="Priya Verma"
-                className="w-full rounded-xl border border-white/10 bg-[#050505] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#929292]/50 focus:border-[#8B5CF6] focus:outline-none transition"
+                className="w-full rounded-xl border border-white/15 bg-[#0C0D14] px-4 py-3 text-sm text-[#E8EAF0] placeholder:text-[#7E8496] focus:border-[#8B5CF6] focus:outline-none transition"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-email"
-                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#929292]"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#B8BCC8]"
               >
-                Your Email <span className="text-[#A78BFA]">*</span>
+                Your Email <span className="text-[#C4B5FD]">*</span>
               </label>
               <input
                 id="contact-email"
@@ -356,14 +356,14 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   if (status !== 'idle') setStatus('idle');
                 }}
                 placeholder="priya@company.com"
-                className="w-full rounded-xl border border-white/10 bg-[#050505] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#929292]/50 focus:border-[#8B5CF6] focus:outline-none transition"
+                className="w-full rounded-xl border border-white/15 bg-[#0C0D14] px-4 py-3 text-sm text-[#E8EAF0] placeholder:text-[#7E8496] focus:border-[#8B5CF6] focus:outline-none transition"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-subject"
-                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#929292]"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#B8BCC8]"
               >
                 Subject
               </label>
@@ -377,16 +377,16 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   if (status !== 'idle') setStatus('idle');
                 }}
                 placeholder="Backend role / AI project collaboration"
-                className="w-full rounded-xl border border-white/10 bg-[#050505] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#929292]/50 focus:border-[#8B5CF6] focus:outline-none transition"
+                className="w-full rounded-xl border border-white/15 bg-[#0C0D14] px-4 py-3 text-sm text-[#E8EAF0] placeholder:text-[#7E8496] focus:border-[#8B5CF6] focus:outline-none transition"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-message"
-                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#929292]"
+                className="block font-mono text-[11px] uppercase tracking-[0.16em] text-[#B8BCC8]"
               >
-                Message <span className="text-[#A78BFA]">*</span>
+                Message <span className="text-[#C4B5FD]">*</span>
               </label>
               <textarea
                 id="contact-message"
@@ -399,7 +399,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   if (status !== 'idle') setStatus('idle');
                 }}
                 placeholder="Share a quick overview of what you're building..."
-                className="w-full resize-none rounded-xl border border-white/10 bg-[#050505] px-4 py-3 text-sm text-[#F5F5F5] placeholder:text-[#929292]/50 focus:border-[#8B5CF6] focus:outline-none transition"
+                className="w-full resize-none rounded-xl border border-white/15 bg-[#0C0D14] px-4 py-3 text-sm text-[#E8EAF0] placeholder:text-[#7E8496] focus:border-[#8B5CF6] focus:outline-none transition"
               />
             </div>
 
@@ -413,16 +413,16 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.98 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="rounded-xl border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 p-4 space-y-2"
+                  className="rounded-xl border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 p-4 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#A78BFA] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-4 w-4 text-[#C4B5FD] shrink-0 mt-0.5" />
                       <div className="space-y-1">
-                        <p className="text-sm font-medium text-[#F5F5F5]">
+                        <p className="text-sm font-medium text-[#E8EAF0]">
                           Message sent — thank you!
                         </p>
-                        <p className="text-xs text-[#F5F5F5]/80 leading-relaxed">{feedback}</p>
+                        <p className="text-xs text-[#D1D5E2] leading-[1.6]">{feedback}</p>
                       </div>
                     </div>
                   </div>
@@ -432,7 +432,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                       setStatus('idle');
                       setFeedback('');
                     }}
-                    className="ml-6 font-mono text-[10px] uppercase tracking-[0.16em] text-[#A78BFA] underline underline-offset-4 transition hover:text-[#F5F5F5]"
+                    className="ml-6 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4B5FD] underline underline-offset-4 transition hover:text-[#E8EAF0]"
                   >
                     Send another
                   </button>
@@ -447,15 +447,15 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.24 }}
-                  className="space-y-2.5 rounded-xl border border-white/20 bg-[#111111] px-4 py-3 text-xs text-[#F5F5F5]/90 leading-relaxed"
+                  className="space-y-2.5 rounded-xl border border-white/20 bg-[#171923] px-4 py-3 text-xs text-[#E8EAF0] leading-[1.6]"
                 >
                   <div className="flex items-start gap-2.5">
-                    <AlertCircle className="h-4 w-4 text-[#A78BFA] shrink-0 mt-0.5" />
+                    <AlertCircle className="h-4 w-4 text-[#C4B5FD] shrink-0 mt-0.5" />
                     <span>{feedback}</span>
                   </div>
                   <a
                     href={buildMailtoHref()}
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A78BFA] underline underline-offset-4 hover:text-[#F5F5F5]"
+                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4B5FD] underline underline-offset-4 hover:text-[#E8EAF0]"
                   >
                     Send via Email Client instead
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -467,7 +467,7 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="group flex w-full items-center justify-center gap-2.5 rounded-full bg-[#F5F5F5] px-6 py-3.5 text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#050505] transition hover:bg-[#A78BFA] disabled:opacity-65 disabled:cursor-not-allowed"
+              className="group flex w-full items-center justify-center gap-2.5 rounded-full bg-[#E8EAF0] px-6 py-3.5 text-xs font-mono uppercase tracking-[0.2em] font-medium text-[#09090D] transition hover:bg-[#C4B5FD] disabled:opacity-65 disabled:cursor-not-allowed"
             >
               {status === 'submitting' ? (
                 <>
@@ -482,11 +482,11 @@ export const Contact: React.FC<ContactProps> = ({ onOpenResume }) => {
               )}
             </button>
 
-            <p className="text-[11px] text-[#929292] leading-relaxed">
+            <p className="text-xs text-[#989DAE] leading-[1.6]">
               Typical response time is within 24 hours. Prefer email directly? Write to{' '}
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="text-[#F5F5F5]/85 underline decoration-white/25 underline-offset-4 hover:text-[#A78BFA]"
+                className="text-[#D1D5E2] underline decoration-white/30 underline-offset-4 hover:text-[#C4B5FD]"
               >
                 {PROFILE.email}
               </a>

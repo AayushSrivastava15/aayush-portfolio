@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { ArrowUpRight, FileText, Mail, Menu, X } from 'lucide-react';
 import { NAV_ITEMS, PROFILE } from '@/data/portfolio';
-import { CRTGlitchText } from '@/components/ui/AnimatedText';
 import { cn } from '@/lib/utils';
 
 interface NavbarProps {
@@ -156,7 +155,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-0 right-0 bottom-0 z-10 flex w-full sm:w-[78vw] md:w-[62vw] lg:w-[54vw] max-w-[760px] flex-col justify-between overflow-y-auto border-l border-white/15 bg-[#0A0A0A] px-6 sm:px-10 md:px-12 py-6 sm:py-8 shadow-[-40px_0_120px_rgba(0,0,0,0.95)]"
+            className="fixed top-0 right-0 bottom-0 z-10 flex w-full sm:w-[78vw] md:w-[62vw] lg:w-[54vw] max-w-[760px] flex-col justify-between overflow-y-auto border-l border-white/15 bg-[#101118] px-6 sm:px-10 md:px-12 py-6 sm:py-8 shadow-[-40px_0_120px_rgba(0,0,0,0.9)]"
           >
             {/* Subtle Architectural Geometric Shapes */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
@@ -165,17 +164,17 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                 className="absolute -top-24 -right-24 h-[420px] w-[420px] rounded-full border border-[#8B5CF6]/20"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(139,92,246,0.12) 0%, rgba(10,10,10,0) 70%)',
+                    'radial-gradient(circle, rgba(139,92,246,0.12) 0%, rgba(16,17,24,0) 70%)',
                 }}
               />
-              <div className="absolute top-14 right-10 h-[280px] w-[280px] rounded-full border border-[#A78BFA]/15" />
+              <div className="absolute top-14 right-10 h-[280px] w-[280px] rounded-full border border-[#C4B5FD]/15" />
               <div className="absolute -bottom-32 -left-24 h-[360px] w-[360px] rounded-full border border-[#8B5CF6]/15" />
               <div className="absolute top-1/2 right-0 h-px w-full -rotate-12 bg-gradient-to-r from-transparent via-[#8B5CF6]/25 to-transparent" />
             </div>
 
             {/* Panel Top Bar */}
-            <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-5">
-              <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#929292]">
+            <div className="relative z-10 flex items-center justify-between border-b border-white/[0.12] pb-5">
+              <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.22em] text-[#989DAE]">
                 <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" />
                 <span>Index // 01–06</span>
               </div>
@@ -186,7 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                   requestAnimationFrame(() => menuTriggerRef.current?.focus());
                 }}
                 aria-label="Close menu"
-                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/15 bg-[#111111] px-4 py-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
+                className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/15 bg-[#171923] px-4 py-2 text-[11px] font-mono uppercase tracking-[0.22em] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:bg-[#E8EAF0] hover:text-[#09090D]"
               >
                 <span>Close</span>
                 <X className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" />
@@ -195,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
 
             {/* Oversized Condensed Navigation Rows */}
             <ul
-              className="relative z-10 my-auto py-8 flex flex-col divide-y divide-white/10 border-b border-white/10"
+              className="relative z-10 my-auto py-8 flex flex-col divide-y divide-white/[0.12] border-b border-white/[0.12]"
               onMouseLeave={() => setHoveredId(null)}
             >
               {NAV_ITEMS.map((item, idx) => {
@@ -224,15 +223,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                       onClick={() => handleNavigate(item.href)}
                       className={cn(
                         'relative flex w-full cursor-pointer items-center justify-between overflow-hidden px-3 sm:px-5 py-3.5 sm:py-4 text-left transition-colors duration-200 focus-visible:outline-none',
-                        isHighlighted ? 'text-[#050505]' : 'text-[#F5F5F5]'
+                        isHighlighted ? 'text-[#09090D]' : 'text-[#E8EAF0]'
                       )}
                     >
-                      {/* Animated White Horizontal Highlight Bar */}
+                      {/* Animated Soft-White Horizontal Highlight Bar */}
                       {isHighlighted && (
                         <motion.span
                           layoutId="navActiveHighlight"
                           transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                          className="absolute inset-0 z-0 bg-[#F5F5F5]"
+                          className="absolute inset-0 z-0 bg-[#E8EAF0]"
                         />
                       )}
 
@@ -241,10 +240,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                           className={cn(
                             'font-mono text-[11px] sm:text-xs tracking-[0.18em] transition-colors',
                             isHighlighted
-                              ? 'text-[#050505]/70'
+                              ? 'text-[#09090D]/75'
                               : isCurrentSection
-                                ? 'text-[#A78BFA]'
-                                : 'text-[#929292]'
+                                ? 'text-[#C4B5FD]'
+                                : 'text-[#989DAE]'
                           )}
                         >
                           {item.index}
@@ -256,8 +255,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                           {item.subtitle && (
                             <span
                               className={cn(
-                                'mt-0.5 font-mono text-[10px] tracking-[0.2em] uppercase',
-                                isHighlighted ? 'text-[#050505]/70' : 'text-[#929292]'
+                                'mt-0.5 font-mono text-[11px] tracking-[0.18em] uppercase',
+                                isHighlighted ? 'text-[#09090D]/75' : 'text-[#B8BCC8]'
                               )}
                             >
                               {item.subtitle}
@@ -271,8 +270,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                         className={cn(
                           'relative z-10 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all duration-200',
                           isHighlighted
-                            ? 'border-[#050505] bg-[#050505] text-[#F5F5F5] scale-100 opacity-100'
-                            : 'border-white/15 bg-transparent text-[#929292] scale-90 opacity-60'
+                            ? 'border-[#09090D] bg-[#09090D] text-[#E8EAF0] scale-100 opacity-100'
+                            : 'border-white/15 bg-transparent text-[#989DAE] scale-90 opacity-75'
                         )}
                       >
                         <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -284,11 +283,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
             </ul>
 
             {/* Panel Footer Utility Bar */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-5 text-xs font-mono text-[#929292]">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-5 text-xs font-mono text-[#989DAE]">
               <div className="flex flex-wrap items-center gap-4">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
+                  className="inline-flex items-center gap-2 text-[#D1D5E2] transition hover:text-[#C4B5FD]"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">{PROFILE.email}</span>
@@ -300,7 +299,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                     setMenuOpen(false);
                     onOpenResume();
                   }}
-                  className="inline-flex cursor-pointer items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
+                  className="inline-flex cursor-pointer items-center gap-2 text-[#D1D5E2] transition hover:text-[#C4B5FD]"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   <span>Resume</span>
@@ -308,12 +307,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                 <button
                   type="button"
                   onClick={() => handleNavigate('#certificates')}
-                  className="inline-flex cursor-pointer items-center gap-2 text-[#F5F5F5]/85 transition hover:text-[#A78BFA]"
+                  className="inline-flex cursor-pointer items-center gap-2 text-[#D1D5E2] transition hover:text-[#C4B5FD]"
                 >
                   <span>Certificates</span>
                 </button>
               </div>
-              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#929292]/80">
+              <span className="hidden sm:inline text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
                 Arrows · Enter · Esc
               </span>
             </div>
@@ -331,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
       <motion.div
         aria-hidden="true"
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 z-[95] h-[2px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#A78BFA] to-[#F5F5F5] pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[95] h-[2px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#E8EAF0] pointer-events-none"
       />
 
       {/* Floating Obsidian HUD Command Navbar (hides on scroll down, reveals smoothly on scroll up) */}
@@ -346,31 +345,31 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
       >
         <div
           className={cn(
-            'relative mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/15 bg-[#08080C]/92 backdrop-blur-xl px-3.5 sm:px-5 h-14 sm:h-[58px] shadow-[0_14px_44px_rgba(0,0,0,0.88),0_0_0_1px_rgba(139,92,246,0.12)] overflow-hidden',
+            'relative mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/15 bg-[#101118]/92 backdrop-blur-xl px-3.5 sm:px-5 h-14 sm:h-[58px] shadow-[0_14px_44px_rgba(0,0,0,0.75),0_0_0_1px_rgba(139,92,246,0.12)] overflow-hidden',
             isShown ? 'pointer-events-auto' : 'pointer-events-none'
           )}
         >
           {/* Subtle violet top rim highlight */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#A78BFA]/55 to-transparent"
+            className="pointer-events-none absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-[#C4B5FD]/50 to-transparent"
           />
 
-          {/* Left: Monogram & Wordmark */}
+          {/* Left: Monogram & Wordmark (steady, no peripheral flicker) */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="group relative z-20 flex cursor-pointer items-center gap-2.5 sm:gap-3 text-[#F5F5F5] shrink-0"
+            className="group relative z-20 flex cursor-pointer items-center gap-2.5 sm:gap-3 text-[#E8EAF0] shrink-0"
           >
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#050505] font-display text-sm font-bold tracking-wider text-[#F5F5F5] transition group-hover:border-[#8B5CF6]/80 group-hover:text-[#A78BFA]">
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#09090D] font-display text-sm font-bold tracking-wider text-[#E8EAF0] transition group-hover:border-[#8B5CF6]/80 group-hover:text-[#C4B5FD]">
               {PROFILE.initials}
-              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.9)]" />
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.85)]" />
             </span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.2em] text-[#F5F5F5]/90 group-hover:text-[#F5F5F5]">
-              <CRTGlitchText text={PROFILE.name.toUpperCase()} />
+            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.2em] text-[#E8EAF0] group-hover:text-[#C4B5FD] transition-colors">
+              {PROFILE.name.toUpperCase()}
             </span>
           </a>
 
@@ -380,9 +379,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label={`Current section ${activeNavItem.label}. Click to open navigation menu.`}
-              className="flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-[#050505]/85 px-3 py-1 transition hover:border-[#8B5CF6]/60"
+              className="flex cursor-pointer items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#09090D]/85 px-3.5 py-1 transition hover:border-[#8B5CF6]/60"
             >
-              <div className="relative h-4 w-[112px] overflow-hidden">
+              <div className="relative h-4 w-[124px] overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={activeNavItem.id}
@@ -390,14 +389,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                     animate={{ y: '0%', opacity: 1 }}
                     exit={{ y: '-100%', opacity: 0 }}
                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 flex items-center justify-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#A78BFA] whitespace-nowrap"
+                    className="absolute inset-0 flex items-center justify-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#C4B5FD] whitespace-nowrap"
                   >
                     {activeNavItem.index} // {activeNavItem.label}
                   </motion.span>
                 </AnimatePresence>
               </div>
               <span className="h-3 w-px bg-white/15" />
-              <span className="font-mono text-[10px] tabular-nums text-[#929292] w-8 text-right">
+              <span className="font-mono text-[11px] tabular-nums text-[#989DAE] w-8 text-right">
                 {String(scrollPct).padStart(2, '0')}%
               </span>
             </button>
@@ -418,8 +417,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
                       className={cn(
                         'block h-1.5 rounded-full transition-all duration-300',
                         isActive
-                          ? 'w-5 bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.9)]'
-                          : 'w-1.5 bg-white/25 group-hover/dot:bg-white/70'
+                          ? 'w-5 bg-[#8B5CF6] shadow-[0_0_8px_rgba(139,92,246,0.85)]'
+                          : 'w-1.5 bg-white/30 group-hover/dot:bg-white/75'
                       )}
                     />
                   </button>
@@ -430,9 +429,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
 
           {/* Right: Status Pulse + Menu Trigger */}
           <div className="relative z-20 flex items-center gap-3 shrink-0">
-            <div className="hidden sm:flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-[#929292]">
+            <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#B8BCC8]">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8B5CF6] opacity-60" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8B5CF6] opacity-55" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#8B5CF6]" />
               </span>
               <span className="hidden lg:inline">LRS · CSE &apos;27</span>
@@ -445,10 +444,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
               aria-expanded={menuOpen}
               aria-controls="cinematic-nav-drawer"
               aria-label="Open navigation menu"
-              className="group relative z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-[#111111] px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#F5F5F5] transition hover:border-[#8B5CF6] hover:bg-[#F5F5F5] hover:text-[#050505]"
+              className="group relative z-20 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-[#171923] px-3.5 sm:px-4 py-1.5 sm:py-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:bg-[#E8EAF0] hover:text-[#09090D]"
             >
               <span>Menu</span>
-              <Menu className="h-3.5 w-3.5 text-[#A78BFA] transition-all duration-300 group-hover:rotate-90 group-hover:text-[#050505]" />
+              <Menu className="h-3.5 w-3.5 text-[#C4B5FD] transition-all duration-300 group-hover:rotate-90 group-hover:text-[#09090D]" />
             </button>
           </div>
         </div>

@@ -42,7 +42,7 @@ export const Home: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#F5F5F5]">
+    <div className="min-h-screen bg-[#09090D] text-[#E8EAF0]">
       <Navbar activeSection={activeSection} onOpenResume={handleOpenResume} />
 
       <main>

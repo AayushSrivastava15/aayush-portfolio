@@ -127,59 +127,59 @@ export const DeveloperPreloader: React.FC = () => {
           initial={{ y: '0%' }}
           exit={{ y: '-100%' }}
           transition={{ duration: 0.58, ease: [0.76, 0, 0.24, 1] }}
-          className={`fixed inset-0 z-[120] isolate flex flex-col justify-between bg-[#050505] text-[#F5F5F5] px-5 sm:px-8 md:px-12 py-6 sm:py-8 overflow-hidden ${
+          className={`fixed inset-0 z-[120] isolate flex flex-col justify-between bg-[#09090D] text-[#E8EAF0] px-5 sm:px-8 md:px-12 py-6 sm:py-8 overflow-hidden ${
             isExiting ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
         >
           {/* Obsidian atmosphere layers */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 obsidian-grain opacity-35"
+            className="pointer-events-none absolute inset-0 obsidian-grain opacity-25"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 crt-scanlines opacity-35"
+            className="pointer-events-none absolute inset-0 crt-scanlines opacity-25"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[380px] w-[min(920px,95vw)] rounded-full blur-3xl opacity-50"
+            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[380px] w-[min(920px,95vw)] rounded-full blur-3xl opacity-45"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.05) 55%, rgba(5,5,5,0) 78%)',
+                'radial-gradient(ellipse at center, rgba(139,92,246,0.22) 0%, rgba(139,92,246,0.05) 55%, rgba(9,9,13,0) 78%)',
             }}
           />
 
           {/* Top Bar */}
-          <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="relative z-10 flex items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0A0A0A] font-display text-sm font-bold tracking-wider text-[#F5F5F5]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#101118] font-display text-sm font-bold tracking-wider text-[#E8EAF0]">
                 {PROFILE.initials}
               </span>
-              <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#929292]">
-                <span className="text-[#F5F5F5]">{PROFILE.name}</span>{' '}
-                <span className="hidden sm:inline text-[#A78BFA]">// System Init</span>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#989DAE]">
+                <span className="text-[#E8EAF0]">{PROFILE.name}</span>{' '}
+                <span className="hidden sm:inline text-[#C4B5FD]">// System Init</span>
               </p>
             </div>
 
             <button
               type="button"
               onClick={dismiss}
-              className="cursor-pointer rounded-full border border-white/15 bg-[#0A0A0A] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292] transition hover:border-[#8B5CF6]/70 hover:text-[#F5F5F5]"
+              className="cursor-pointer rounded-full border border-white/15 bg-[#101118] px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#B8BCC8] transition hover:border-[#8B5CF6]/70 hover:text-[#E8EAF0]"
             >
               Skip [Esc]
             </button>
           </div>
 
           {/* Center Developer Terminal Boot Log */}
-          <div className="relative z-10 mx-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[#0A0A0A]/85 backdrop-blur-md p-5 sm:p-7 shadow-[0_28px_80px_rgba(0,0,0,0.85)]">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+          <div className="relative z-10 mx-auto w-full max-w-2xl rounded-2xl border border-white/15 bg-[#101118]/90 backdrop-blur-md p-5 sm:p-7 shadow-[0_28px_80px_rgba(0,0,0,0.75)]">
+            <div className="flex items-center justify-between border-b border-white/[0.12] pb-3 mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-[#989DAE]">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-white/20" />
-                <span className="h-2 w-2 rounded-full bg-white/20" />
+                <span className="h-2 w-2 rounded-full bg-white/25" />
+                <span className="h-2 w-2 rounded-full bg-white/25" />
                 <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" />
                 <span className="ml-2">portfolio-boot.sh</span>
               </div>
-              <span className="text-[#A78BFA]">{progress >= 100 ? 'READY' : 'EXECUTING'}</span>
+              <span className="text-[#C4B5FD]">{progress >= 100 ? 'READY' : 'EXECUTING'}</span>
             </div>
 
             <ul className="space-y-2.5 font-mono text-xs sm:text-[13px]">
@@ -191,30 +191,30 @@ export const DeveloperPreloader: React.FC = () => {
                 return (
                   <motion.li
                     key={step.label}
-                    initial={{ opacity: 0.2, x: -6 }}
+                    initial={{ opacity: 0.35, x: -6 }}
                     animate={{
-                      opacity: isUnlocked ? 1 : 0.22,
+                      opacity: isUnlocked ? 1 : 0.42,
                       x: isUnlocked ? 0 : -6,
                     }}
                     transition={{ duration: 0.25 }}
                     className="flex items-center justify-between gap-4"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className={isDone ? 'text-[#8B5CF6]' : 'text-[#929292]'}>
+                      <span className={isDone ? 'text-[#C4B5FD]' : 'text-[#989DAE]'}>
                         {isDone ? '✓' : '›'}
                       </span>
-                      <span className="truncate text-[#F5F5F5]/90">
+                      <span className="truncate text-[#E8EAF0]">
                         {step.label}
                         {isCurrent && <span className="terminal-cursor" aria-hidden="true" />}
                       </span>
                     </span>
                     <span
-                      className={`shrink-0 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] ${
+                      className={`shrink-0 text-[11px] uppercase tracking-[0.14em] ${
                         isDone
-                          ? 'text-[#A78BFA]'
+                          ? 'text-[#C4B5FD]'
                           : isCurrent
-                            ? 'text-[#F5F5F5]/70'
-                            : 'text-[#929292]/40'
+                            ? 'text-[#E8EAF0]'
+                            : 'text-[#989DAE]'
                       }`}
                     >
                       {isDone ? step.doneTag : isCurrent ? '...' : 'WAIT'}
@@ -229,25 +229,25 @@ export const DeveloperPreloader: React.FC = () => {
           <div className="relative z-10 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A78BFA]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C4B5FD]">
                   {progress >= 100 ? 'Launch sequence complete' : 'Booting modules...'}
                 </p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#929292]">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#989DAE]">
                   React 18 · TypeScript · WebGL · Framer Motion
                 </p>
               </div>
 
-              <div className="font-display font-bold leading-[0.82] tracking-[-0.03em] text-[clamp(4.2rem,13vw,9.5rem)] tabular-nums text-[#F5F5F5] self-end">
+              <div className="font-display font-bold leading-[0.82] tracking-[-0.03em] text-[clamp(4.2rem,13vw,9.5rem)] tabular-nums text-[#E8EAF0] self-end">
                 {String(progress).padStart(2, '0')}
                 <span className="editorial-sheen text-[0.5em] align-top ml-1">%</span>
               </div>
             </div>
 
             {/* Razor-thin violet-white progress bar */}
-            <div className="relative h-[2px] w-full overflow-hidden bg-white/10">
+            <div className="relative h-[2px] w-full overflow-hidden bg-white/[0.12]">
               <motion.div
                 style={{ width: `${progress}%` }}
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#8B5CF6] via-[#A78BFA] to-[#F5F5F5] shadow-[0_0_16px_rgba(139,92,246,0.9)]"
+                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#E8EAF0] shadow-[0_0_14px_rgba(139,92,246,0.75)]"
               />
             </div>
           </div>
