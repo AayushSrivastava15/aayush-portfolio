@@ -317,6 +317,7 @@ export const Research: React.FC = () => {
                         href={cert.verificationUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`Verify ${cert.title} credential`}
                         className="inline-flex min-h-[30px] items-center gap-1 rounded-full bg-[#E8EAF0] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] font-medium text-[#09090D] transition hover:bg-[#C4B5FD]"
                       >
                         <ShieldCheck className="h-3 w-3" />
@@ -329,6 +330,7 @@ export const Research: React.FC = () => {
                         href={cert.pdf}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`Open PDF for ${cert.title}`}
                         className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-white/20 bg-[#171923] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#E8EAF0] transition hover:border-[#8B5CF6] hover:text-[#C4B5FD]"
                       >
                         <FileText className="h-3 w-3" />

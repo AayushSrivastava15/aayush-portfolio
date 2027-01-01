@@ -243,11 +243,11 @@ export const DeveloperPreloader: React.FC = () => {
               </div>
             </div>
 
-            {/* Razor-thin violet-white progress bar */}
+            {/* Razor-thin violet-white progress bar (GPU-composited transform) */}
             <div className="relative h-[2px] w-full overflow-hidden bg-white/[0.12]">
               <motion.div
-                style={{ width: `${progress}%` }}
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#E8EAF0] shadow-[0_0_14px_rgba(139,92,246,0.75)]"
+                style={{ transform: `scaleX(${progress / 100})` }}
+                className="absolute inset-0 w-full origin-left bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#E8EAF0] shadow-[0_0_14px_rgba(139,92,246,0.75)] will-change-transform"
               />
             </div>
           </div>

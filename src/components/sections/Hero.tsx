@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { type ParticleAgentState } from '@/components/ui/particle-agent';
-import { SandParticleSculpture } from '@/components/ui/SandParticleSculpture';
 import { HeroLightning } from '@/components/ui/HeroLightning';
+
+const SandParticleSculpture = React.lazy(() => import('@/components/ui/SandParticleSculpture'));
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import {
   BlurWordReveal,
@@ -72,14 +73,16 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, agentStateOverride }) 
         }}
       />
 
-      {/* Full-bleed 3D Sand Particle Sculpture anchored behind Hero content (non-blocking) */}
-      <SandParticleSculpture
-        state={activeAgentState}
-        lightningStrikeKey={strikeKey}
-        stageRef={stageRef}
-        containerRef={heroSectionRef}
-        className="z-[3]"
-      />
+      {/* Full-bleed 3D Sand Particle Sculpture anchored behind Hero content (lazy-loaded, non-blocking) */}
+      <Suspense fallback={null}>
+        <SandParticleSculpture
+          state={activeAgentState}
+          lightningStrikeKey={strikeKey}
+          stageRef={stageRef}
+          containerRef={heroSectionRef}
+          className="z-[3]"
+        />
+      </Suspense>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 md:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center">

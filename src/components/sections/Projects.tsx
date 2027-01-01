@@ -26,6 +26,7 @@ const ProjectLinksRow: React.FC<ProjectLinksRowProps> = ({
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`Open live demo for ${project.title}`}
           className={
             compact
               ? 'inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#E8EAF0] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] font-medium text-[#09090D] whitespace-nowrap transition hover:bg-[#C4B5FD]'
@@ -42,6 +43,7 @@ const ProjectLinksRow: React.FC<ProjectLinksRowProps> = ({
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`Open GitHub repository for ${project.title}`}
           className={
             compact
               ? 'inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/20 bg-[#171923] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#E8EAF0] whitespace-nowrap transition hover:border-[#8B5CF6] hover:text-[#C4B5FD]'
@@ -57,6 +59,7 @@ const ProjectLinksRow: React.FC<ProjectLinksRowProps> = ({
         <button
           type="button"
           onClick={onOpenCaseStudy}
+          aria-label={`Read case study for ${project.title}`}
           className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 pl-1 font-mono text-xs uppercase tracking-[0.16em] text-[#B8BCC8] whitespace-nowrap transition hover:text-[#E8EAF0]"
         >
           Case Study <ArrowUpRight className="h-3.5 w-3.5" />

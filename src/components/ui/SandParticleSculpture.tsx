@@ -772,7 +772,9 @@ export const SandParticleSculpture: React.FC<SandParticleSculptureProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const measure = () => {
+    let rafId = 0;
+    const measureNow = () => {
+      rafId = 0;
       const host = containerRef?.current ?? wrapperRef.current;
       const stage = stageRef?.current;
       if (!host) return;
@@ -801,22 +803,27 @@ export const SandParticleSculpture: React.FC<SandParticleSculptureProps> = ({
       };
     };
 
-    measure();
+    const scheduleMeasure = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(measureNow);
+      }
+    };
 
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    scheduleMeasure();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleMeasure) : null;
     if (containerRef?.current) ro?.observe(containerRef.current);
     if (stageRef?.current) ro?.observe(stageRef.current);
     if (!containerRef?.current && wrapperRef.current) ro?.observe(wrapperRef.current);
 
-    window.addEventListener('resize', measure, { passive: true });
-    window.addEventListener('scroll', measure, { passive: true });
-    const settleTimer = window.setTimeout(measure, 180);
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    const settleTimer = window.setTimeout(scheduleMeasure, 180);
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.clearTimeout(settleTimer);
       ro?.disconnect();
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', scheduleMeasure);
     };
   }, [containerRef, stageRef]);
 

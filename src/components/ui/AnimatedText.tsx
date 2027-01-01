@@ -124,18 +124,18 @@ export const BlurWordReveal: React.FC<BlurWordRevealProps> = ({
       {words.map((word, i) => (
         <React.Fragment key={`${word}-${i}`}>
           <motion.span
-            initial={{ opacity: 0, y: 8, filter: 'blur(7px)' }}
+            initial={{ opacity: 0, y: 8 }}
             animate={
               shouldAnimate
-                ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-                : { opacity: 0, y: 8, filter: 'blur(7px)' }
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 8 }
             }
             transition={{
               duration,
               delay: delay + i * stagger,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="inline-block will-change-[transform,opacity,filter]"
+            className="inline-block will-change-[transform,opacity]"
           >
             {word}
           </motion.span>
@@ -303,9 +303,9 @@ export const RoleTicker: React.FC<RoleTickerProps> = ({
         <AnimatePresence mode="wait">
           <motion.span
             key={roles[index]}
-            initial={{ y: '100%', opacity: 0, filter: 'blur(4px)' }}
-            animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
-            exit={{ y: '-100%', opacity: 0, filter: 'blur(4px)' }}
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            exit={{ y: '-100%', opacity: 0 }}
             transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className="absolute left-0 top-0 whitespace-nowrap text-[#C4B5FD]"
           >

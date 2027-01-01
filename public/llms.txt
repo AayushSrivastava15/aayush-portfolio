@@ -1,44 +1,45 @@
-# Aayush Srivastava — Developer Portfolio
+# Aayush Srivastava
 
-> Computer Science undergraduate, Full Stack Developer, Backend Engineer, and AI/RAG Builder based in Lucknow, India. Currently Software Developer Trainee at LRS Service.
+> Portfolio of Aayush Srivastava — Computer Science undergraduate at Amity University, Lucknow (2023–2027), Software Developer Trainee at LRS Service, and former Software Engineer Intern at the National Informatics Centre (NIC), Government of India, building scalable Spring Boot backends, React/Next.js applications, and hybrid RAG / multi-agent AI systems.
 
-## Profile
-- **Name:** Aayush Srivastava
-- **Roles:** Full Stack Developer, Backend Engineer, AI Enthusiast
-- **Location:** Lucknow, India
-- **Current Role:** Software Developer Trainee at LRS Service (Feb 2026 – Present)
-- **Prior Internship:** Software Engineer Intern at National Informatics Centre (NIC), Government of India (Jun 2025 – Aug 2025)
-- **Education:** B.Tech in Computer Science and Engineering, Amity University, Lucknow (2023–2027 Expected, CGPA 7.78)
-- **Email:** aayushsrivastava200315@gmail.com
-- **GitHub:** https://github.com/AayushSrivastava15
-- **LinkedIn:** https://www.linkedin.com/in/aayush-srivastava-a50692290/
-- **Certificates Portal:** https://certs.aayushsrivastava.workers.dev/
+Based in Lucknow, India (B.Tech CSE, CGPA 7.78). Currently building production REST APIs, JWT/RBAC security policies, Docker/GitHub Actions pipelines, and indexed MySQL services at LRS Service (Feb 2026 – Present), improving endpoint latency by ~35%. Previously built a citizen-facing pension eligibility rule-engine portal supporting 10,000+ queries at NIC, Government of India (Jun 2025 – Aug 2025). Direct contact: aayushsrivastava200315@gmail.com.
 
-## Experience
-- **LRS Service — Software Developer Trainee (Feb 2026 – Present):** Spring Boot, MySQL, REST APIs, JWT/RBAC, Docker, GitHub Actions. Built production REST APIs, implemented JWT auth & RBAC, reduced endpoint latency by ~35% via indexing and Hibernate query tuning, integrated third-party APIs with retry/circuit-breaker logic.
-- **National Informatics Centre (NIC), Government of India — Software Engineer Intern (Jun 2025 – Aug 2025):** Independently developed a citizen-facing pension eligibility portal using Spring Boot, Java, Rule Engine, HTML/CSS/JS supporting 10,000+ citizen queries.
+## Portfolio
+- [Portfolio Home](https://www.aayushsrivastav.com/): Overview of Aayush Srivastava, engineering workspace showcase, experience timeline, technical skills, research, certificates, and contact form.
+- [About](https://www.aayushsrivastav.com/#about): Professional background, education at Amity University Lucknow, and core engineering pillars.
+- [Selected Work](https://www.aayushsrivastav.com/#work): Ten verified software engineering builds with direct source links and live deployments.
+- [Experience](https://www.aayushsrivastav.com/#experience): Production engineering roles at LRS Service and National Informatics Centre (NIC), Government of India.
+- [Technical Skills](https://www.aayushsrivastav.com/#skills): Languages, frontend, backend, databases, AI/LLM, and DevOps technologies across six domains.
+- [Research & Credentials](https://www.aayushsrivastav.com/#research): IETE ICCCIS-2025 research paper, education history, and integrated certificate archive.
+- [Contact](https://www.aayushsrivastav.com/#contact): Direct message form and verified communication channels.
 
-## Verified Projects (10 Public Builds)
-1. **RAG Intelligence Platform** — Python, FastAPI, LangChain, ChromaDB, Ollama, Firebase. Hybrid BM25 + dense vector retrieval, cross-encoder reranking, SSE streaming, citations. Repo: https://github.com/AayushSrivastava15/RAG-intelligence-platform
-2. **People Journey** — React, TypeScript, Express, PostgreSQL, Firebase Auth. Employee onboarding/offboarding HR platform. Live: https://people-journey-hr.onrender.com/ | Repo: https://github.com/AayushSrivastava15/People-Journey
-3. **AegisFlow** — Next.js 16, React 19, TypeScript, Zustand, Cloud Firestore. Multi-tenant license management & heartbeat telemetry. Repo: https://github.com/AayushSrivastava15/AegisFlow-
-4. **Certificate Showcase Portal** — Next.js, TypeScript, Cloudflare Workers. Live: https://certs.aayushsrivastava.workers.dev/ | Repo: https://github.com/AayushSrivastava15/aayush-certificate-showcase
-5. **QueryMind AI** — Java 21, Spring Boot, React, TypeScript, Oracle, PostgreSQL. Natural-language SQL with deterministic SQL governance. Repo: https://github.com/AayushSrivastava15/QueryMind-AI
-6. **Rightful (License Hub)** — Spring Boot 3.4, React 19, TypeScript, Supabase JWT, Ed25519. Open-source software licensing platform. Repo: https://github.com/AayushSrivastava15/Rightfull
-7. **Zentro** — Next.js, TypeScript, Tailwind CSS, Vercel. Multi-retailer shopping intelligence platform. Live: https://zentro-seven.vercel.app | Repo: https://github.com/AayushSrivastava15/Zentro
-8. **Multi-Agent AI Researcher** — Python, LangChain, Groq LLaMA 3.3, Tavily, BeautifulSoup. Autonomous 4-agent research pipeline. Repo: https://github.com/AayushSrivastava15/Multi-Agent-Researcher
-9. **MedVault** — Flutter, Dart, Riverpod, GoRouter, Spring Boot, JWT. Personal health record monorepo. Repo: https://github.com/AayushSrivastava15/Medvault
-10. **AI Notification Router** — Python, GPT-4o, Okapi BM25, Tesseract OCR, Whisper ASR. HackerRank Orchestrate (Aug 2026) solution. Repo: https://github.com/AayushSrivastava15/Message-Detection
+## Featured Projects
+- [RAG Intelligence Platform](https://github.com/AayushSrivastava15/RAG-intelligence-platform): Hybrid BM25 and dense vector retrieval with cross-encoder reranking, conversational memory, query rewriting, SSE streaming, and inline citations (Python, FastAPI, LangChain, ChromaDB, Ollama, Firebase).
+- [People Journey Live Demo](https://people-journey-hr.onrender.com/): Live employee onboarding and offboarding HR platform with milestone messages, exit interviews, Google sign-in, and role-guarded routes (React, TypeScript, Express, PostgreSQL, Firebase Auth).
+- [People Journey Source](https://github.com/AayushSrivastava15/People-Journey): Source repository for the People Journey HR onboarding/offboarding platform.
+- [AegisFlow](https://github.com/AayushSrivastava15/AegisFlow-): Multi-tenant enterprise license management platform with cryptographic license keys, usage quotas, RBAC, validation APIs, and heartbeat telemetry (Next.js, React, TypeScript, Zustand, Firestore).
 
-## Research & Certifications (10 Integrated Credentials)
-- **Research Paper (IETE ICCCIS-2025):** "AI-Powered Combat Robots: Autonomous Decision-Making and Adaptive Strategies in Battle"
-- **Amazon · Coursera:** Introduction to Software Development (CF5XGXWAK0FB — https://coursera.org/verify/CF5XGXWAK0FB)
-- **Udemy · Imran Teli:** Decoding DevOps — From Basics to Advanced Projects with AI (UC-c150168d-7473-4fa1-b0a5-d50d7bcc18b7 — https://ude.my/UC-c150168d-7473-4fa1-b0a5-d50d7bcc18b7)
-- **NIC, Govt. of India:** Project Training Internship — Pensioner Profile Management System (2025)
-- **Udemy · Hitesh Choudhary:** Complete Web Development Course (UC-6dba9c79-3408-4cbc-8a8d-1f32c956ff2e — https://ude.my/UC-6dba9c79-3408-4cbc-8a8d-1f32c956ff2e)
-- **HackerRank:** Software Engineer Intern Role Certification (050A5722FA8C)
-- **HackerRank:** JavaScript (Intermediate) (60D55EC280F1 — https://www.hackerrank.com/certificates/60d55ec280f1)
-- **HackerRank:** SQL (Basic) (F11AED33E63D)
-- **HackerRank:** Java (Basic) (F17F1FFAB7DD)
-- **Frontend Arena via Unstop:** Frontend Wars 2026: Build the Future (Qualifier Round)
-- **Standalone Certificate Portal:** https://certs.aayushsrivastava.workers.dev/ (Repo: https://github.com/AayushSrivastava15/aayush-certificate-showcase)
+## More Verified GitHub Projects
+- [Certificate Showcase Portal](https://certs.aayushsrivastava.workers.dev/): Edge-deployed credential archive showcasing verified engineering, cloud, DevOps, and AI certifications (Next.js, TypeScript, Cloudflare Workers).
+- [Certificate Showcase Portal Source](https://github.com/AayushSrivastava15/aayush-certificate-showcase): Source repository for the standalone Certificate Showcase Portal.
+- [QueryMind AI](https://github.com/AayushSrivastava15/QueryMind-AI): Natural-language SQL interface for Oracle and PostgreSQL separating untrusted AI SQL generation from deterministic SQL governance (Java 21, Spring Boot, React, TypeScript).
+- [Rightful License Hub](https://github.com/AayushSrivastava15/Rightfull): Open-source multi-tenant software licensing platform with Ed25519 cryptographically signed entitlements and HMAC-SHA-256 keys (Java, Spring Boot 3.4, React 19, TypeScript).
+- [Zentro Live Demo](https://zentro-seven.vercel.app): Live multi-retailer shopping intelligence platform with cross-store search, comparison, deals feed, and price-drop alerts (Next.js, TypeScript, Tailwind CSS).
+- [Zentro Source](https://github.com/AayushSrivastava15/Zentro): Source repository for the Zentro shopping intelligence web application.
+- [Multi-Agent AI Researcher](https://github.com/AayushSrivastava15/Multi-Agent-Researcher): Autonomous 4-agent web research pipeline that searches, scrapes, writes 7-section reports, and critiques output (Python, LangChain, Groq LLaMA 3.3, Tavily).
+- [MedVault](https://github.com/AayushSrivastava15/Medvault): Personal health record monorepo pairing a Flutter app with a JWT-secured Spring Boot backend (Flutter, Dart, Riverpod, GoRouter, Spring Boot).
+- [AI Notification Router](https://github.com/AayushSrivastava15/Message-Detection): Multimodal HackerRank Orchestrate solution using GPT-4o, Okapi BM25, Tesseract OCR, and Whisper ASR (Python).
+
+## Research & Verified Credentials
+- [IETE ICCCIS-2025 Research Certificate PDF](https://www.aayushsrivastav.com/certificates/icccis-ai-research-paper.pdf): Conference paper "AI-Powered Combat Robots: Autonomous Decision-Making and Adaptive Strategies in Battle" presented at ICCCIS-2025.
+- [Amazon Introduction to Software Development (Coursera)](https://coursera.org/verify/CF5XGXWAK0FB): Authorized by Amazon via Coursera, credential ID CF5XGXWAK0FB.
+- [Decoding DevOps with AI (Udemy)](https://ude.my/UC-c150168d-7473-4fa1-b0a5-d50d7bcc18b7): 64-hour DevOps, CI/CD, Docker, and cloud automation certification, credential ID UC-c150168d-7473-4fa1-b0a5-d50d7bcc18b7.
+- [Complete Web Development Course (Udemy)](https://ude.my/UC-6dba9c79-3408-4cbc-8a8d-1f32c956ff2e): 100-hour full-stack engineering course, credential ID UC-6dba9c79-3408-4cbc-8a8d-1f32c956ff2e.
+- [HackerRank JavaScript (Intermediate)](https://www.hackerrank.com/certificates/60d55ec280f1): Verified skill certification, credential ID 60D55EC280F1.
+- [Certificate Archive Section](https://www.aayushsrivastav.com/#certificates): Interactive archive of all 10 verified credentials including NIC internship, HackerRank SQL/Java/SWE Intern, and Frontend Wars 2026.
+
+## Profiles & Contact
+- [GitHub Profile](https://github.com/AayushSrivastava15): Public repositories and open-source software engineering builds.
+- [LinkedIn Profile](https://www.linkedin.com/in/aayush-srivastava-a50692290/): Professional experience, education, and networking profile.
+- [Email Aayush Srivastava](mailto:aayushsrivastava200315@gmail.com): Direct contact for engineering roles and collaborations.
+- [Sitemap](https://www.aayushsrivastav.com/sitemap.xml): XML sitemap for search engines.

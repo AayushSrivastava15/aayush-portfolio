@@ -23,6 +23,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-# Update domain URL below once deployed to your custom domain
-Sitemap: /sitemap.xml
-# LLM & Answer Engine Summary: /llms.txt
+Sitemap: https://www.aayushsrivastav.com/sitemap.xml

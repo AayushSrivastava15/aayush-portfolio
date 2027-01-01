@@ -16,6 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
   const [navVisible, setNavVisible] = useState(true);
   const [scrollPct, setScrollPct] = useState(0);
   const lastScrollYRef = useRef(0);
+  const maxScrollRef = useRef(1);
   const navRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -27,13 +28,25 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
   });
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = Math.max(0, window.scrollY);
-      const maxScroll = Math.max(
+    let measureRafId = 0;
+
+    const updateMaxScroll = () => {
+      measureRafId = 0;
+      maxScrollRef.current = Math.max(
         document.documentElement.scrollHeight - window.innerHeight,
         1
       );
-      setScrollPct(Math.round(Math.min(100, Math.max(0, (y / maxScroll) * 100))));
+    };
+
+    const scheduleMaxScroll = () => {
+      if (!measureRafId) {
+        measureRafId = requestAnimationFrame(updateMaxScroll);
+      }
+    };
+
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      setScrollPct(Math.round(Math.min(100, Math.max(0, (y / maxScrollRef.current) * 100))));
 
       if (menuOpen || y < 40) {
         setNavVisible(true);
@@ -54,9 +67,18 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onOpenResume }) =
     };
 
     lastScrollYRef.current = Math.max(0, window.scrollY);
-    onScroll();
+    scheduleMaxScroll();
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleMaxScroll) : null;
+    ro?.observe(document.body);
+    window.addEventListener('resize', scheduleMaxScroll, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (measureRafId) cancelAnimationFrame(measureRafId);
+      ro?.disconnect();
+      window.removeEventListener('resize', scheduleMaxScroll);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [menuOpen]);
 
   const activeNavItem = NAV_ITEMS.find((n) => n.id === activeSection) ?? NAV_ITEMS[0];
