@@ -35,7 +35,6 @@ const SAND_PALETTE = [
 export const ParticleCursor: React.FC = () => {
   const [enabled, setEnabled] = useState(false);
   const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -75,9 +74,7 @@ export const ParticleCursor: React.FC = () => {
     resize();
 
     const target = { x: -100, y: -100 };
-    const ring = { x: -100, y: -100 };
     let visible = false;
-    let ringReady = false;
     let isHoveringInteractive = false;
     let isOverTextInput = false;
     let isPressed = false;
@@ -130,12 +127,7 @@ export const ParticleCursor: React.FC = () => {
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
 
-      const follow = 1 - Math.exp(-dt * 16.5);
-      ring.x += (target.x - ring.x) * follow;
-      ring.y += (target.y - ring.y) * follow;
-
       const dotEl = dotRef.current;
-      const ringEl = ringRef.current;
       const showCursor = visible && !isOverTextInput;
 
       if (dotEl) {
@@ -143,18 +135,6 @@ export const ParticleCursor: React.FC = () => {
         dotEl.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%) scale(${
           isPressed ? 0.72 : isHoveringInteractive ? 1.15 : 1
         })`;
-      }
-
-      if (ringEl) {
-        const ringSize = isHoveringInteractive ? 36 : 26;
-        const scale = isPressed ? 0.84 : 1;
-        ringEl.style.opacity = showCursor ? (isHoveringInteractive ? '0.95' : '0.68') : '0';
-        ringEl.style.width = `${ringSize}px`;
-        ringEl.style.height = `${ringSize}px`;
-        ringEl.style.borderColor = isHoveringInteractive
-          ? 'rgba(196, 181, 253, 0.72)'
-          : 'rgba(196, 181, 253, 0.38)';
-        ringEl.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0) translate(-50%, -50%) scale(${scale})`;
       }
 
       // Render fine sand trail, hover ripples & click bursts
@@ -198,8 +178,7 @@ export const ParticleCursor: React.FC = () => {
         }
       }
 
-      const settled = Math.hypot(target.x - ring.x, target.y - ring.y) < 0.15;
-      if (particles.length === 0 && ripples.length === 0 && settled) {
+      if (particles.length === 0 && ripples.length === 0) {
         rafId = 0;
         return;
       }
@@ -213,12 +192,6 @@ export const ParticleCursor: React.FC = () => {
       target.x = e.clientX;
       target.y = e.clientY;
       visible = true;
-
-      if (!ringReady) {
-        ring.x = target.x;
-        ring.y = target.y;
-        ringReady = true;
-      }
 
       const el = e.target as Element | null;
       isOverTextInput = Boolean(el?.closest(TEXT_INPUT_SELECTOR));
@@ -317,11 +290,6 @@ export const ParticleCursor: React.FC = () => {
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[129] h-full w-full"
-      />
-      <div
-        ref={ringRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[130] h-[26px] w-[26px] rounded-full border border-[#C4B5FD]/40 opacity-0 transition-[width,height,border-color] duration-200 ease-out will-change-transform"
       />
       <div
         ref={dotRef}
